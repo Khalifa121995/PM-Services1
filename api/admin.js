@@ -221,18 +221,21 @@ module.exports = async (req, res) => {
     /* qui a le droit de faire quoi */
     const NEED = {
       create: ["create"], delete: ["delete"], report_now: ["reports"], report_month: ["reports"],
-      cash_summary: ["cash"], cash_add: ["cash"], cash_delete: ["cash"],
+      cash_summary: ["cash"], cash_add: ["cash_out"],
       price_list: ["prices", "create"], price_save: ["prices"], price_delete: ["prices"],
       stock_list: ["stock", "create"], stock_move: ["stock"], stock_delete: ["stock"],
       update: ["update", "edit_price", "cost"],
       settings_get: ["settings"], settings_save: ["settings"],
       banner_list: ["banners"], banner_save: ["banners"], banner_delete: ["banners"], banner_order: ["banners"],
     };
-    const SUPER_ONLY = ["staff_list", "staff_save", "staff_password", "staff_delete", "staff_log"];
+    /* réservé au super admin : équipe, suppression d'une sortie de caisse, garanties */
+    const SUPER_ONLY = ["staff_list", "staff_save", "staff_password", "staff_delete", "staff_log", "cash_delete", "warranty_get", "warranty_save", "warranty_list"];
     if (SUPER_ONLY.includes(b.action) && !isSuper) return deny();
     if (NEED[b.action] && !can(...NEED[b.action])) return deny();
     /* le staff sans la permission « cost » ne voit jamais les prix d'achat */
     const clean = (r) => {
+      const { warranty_start, warranty_end, ...rest } = r;
+      r = rest;
       if (can("cost")) return r;
       let items = r.items;
       try { const a = JSON.parse(r.items || "null"); if (Array.isArray(a)) items = JSON.stringify(a.map((i) => ({ ...i, cost: null }))); } catch {}
@@ -352,6 +355,38 @@ module.exports = async (req, res) => {
       const alert = await alertCash("Sortie de caisse SUPPRIMÉE", cur);
       await logAct("Sortie de caisse supprimée", `${cur.amount} F · ${cur.reason}`);
       return res.status(200).json({ ok: true, alert });
+    }
+    /* ---- garanties : seul l'admin les définit, à partir du code de la réparation ---- */
+    const validDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) && new Date(s + "T00:00:00Z").toISOString().slice(0, 10) === s;
+    if (b.action === "warranty_get") {
+      const code = one(b.code, 20).toUpperCase();
+      if (!/^PM-\d{6}$/.test(code)) return res.status(400).json({ ok: false, error: "code" });
+      const r = (await q`select id, code, name, phone, brand, model, piece, status, to_char(warranty_start, 'YYYY-MM-DD') as ws, to_char(warranty_end, 'YYYY-MM-DD') as we from repairs where code = ${code}`)[0];
+      if (!r) return res.status(404).json({ ok: false, error: "notfound" });
+      return res.status(200).json({ ok: true, row: r });
+    }
+    if (b.action === "warranty_save") {
+      const code = one(b.code, 20).toUpperCase();
+      if (!/^PM-\d{6}$/.test(code)) return res.status(400).json({ ok: false, error: "code" });
+      const cur = (await q`select id from repairs where code = ${code}`)[0];
+      if (!cur) return res.status(404).json({ ok: false, error: "notfound" });
+      if (b.clear) {
+        await q`update repairs set warranty_start = null, warranty_end = null where id = ${cur.id}`;
+        await logAct("Garantie retirée", code);
+        return res.status(200).json({ ok: true });
+      }
+      const start = String(b.start || ""), end = String(b.end || "");
+      if (!validDay(start) || !validDay(end)) return res.status(400).json({ ok: false, error: "dates" });
+      if (end < start) return res.status(400).json({ ok: false, error: "order" });
+      if (end > String(Number(start.slice(0, 4)) + 5) + start.slice(4)) return res.status(400).json({ ok: false, error: "toolong" });
+      await q`update repairs set warranty_start = ${start}::date, warranty_end = ${end}::date where id = ${cur.id}`;
+      await logAct("Garantie définie", `${code} · du ${start} au ${end}`);
+      return res.status(200).json({ ok: true });
+    }
+    if (b.action === "warranty_list") {
+      const rows = await q`select id, code, name, brand, model, piece, status, to_char(warranty_start, 'YYYY-MM-DD') as ws, to_char(warranty_end, 'YYYY-MM-DD') as we
+        from repairs where warranty_end is not null order by warranty_end desc limit 500`;
+      return res.status(200).json({ ok: true, rows });
     }
     if (b.action === "report_month") {
       const r = await sendMonthReport();

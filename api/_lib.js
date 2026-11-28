@@ -40,6 +40,8 @@ async function db() {
       await q`alter table repairs add column if not exists cost integer`;
       await q`alter table repairs add column if not exists items text`;
       await q`alter table repairs add column if not exists source text`;
+      await q`alter table repairs add column if not exists warranty_start date`;
+      await q`alter table repairs add column if not exists warranty_end date`;
       // anciens dossiers : à domicile => commandé en ligne ; avec détail des pièces => saisi à l'atelier
       await q`update repairs set source = 'en_ligne' where source is null and kind = 'domicile'`;
       await q`update repairs set source = 'atelier' where source is null and items is not null`;
@@ -149,7 +151,8 @@ const PERMS = {
   delete: "Supprimer une réparation",
   prices: "Voir et modifier la liste des prix",
   stock: "Gérer le stock de l’atelier",
-  cash: "Accéder à la caisse (solde, sorties d’argent)",
+  cash: "Voir la caisse (ventes, marge, solde du jour et du mois)",
+  cash_out: "Faire des sorties de caisse (autorisation donnée par l’admin)",
   reports: "Envoyer les rapports par e-mail",
   banners: "Gérer les bannières publicitaires du site",
   settings: "Régler le site : promotion, annonce, horaires, WhatsApp, frais de déplacement",
