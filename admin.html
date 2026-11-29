@@ -265,7 +265,7 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
   <section id="v5" hidden>
    <div class="c" id="stsum" style="margin-top:16px"></div>
    <form class="c g" id="sf"><h3 style="color:var(--navy)">Ajouter une pièce au stock</h3>
-    <label>Pièce<select id="sp"><option>Écran</option><option>Vitre arrière</option><option>Coque complète</option></select></label>
+    <label>Pièce<select id="sp"><option>Écran</option></select></label>
     <label>Marque<input id="sb" list="sbl" placeholder="Ex. Samsung" autocomplete="off" required></label><datalist id="sbl"></datalist>
     <label>Modèle<input id="sm" placeholder="Ex. Galaxy A12" autocomplete="off" required></label>
     <label>Quantité<input id="sq" type="number" min="1" max="999" value="1" inputmode="numeric" required></label>
@@ -367,7 +367,7 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
  <form class="g" id="pf">
   <h2 style="color:var(--navy)" id="pdt">Prix</h2>
   <input type="hidden" id="pid">
-  <label>Pièce<input id="ppc" list="pcs" placeholder="Écran, Vitre arrière, Coque complète…" required></label>
+  <label>Pièce<input id="ppc" list="pcs" placeholder="Écran, Batterie, Connecteur de charge…" required></label>
   <label>Marque<input id="pbr" list="brs" placeholder="Apple, Samsung…" required></label>
   <label>Modèle(s)<input id="plb" placeholder="Ex. iPhone 13 / 13 MINI" required></label>
   <label>Qualité (facultatif)<input id="pql" placeholder="Standard, Original, 2e qualité…"></label>
@@ -613,7 +613,14 @@ function setTab(n){tab=n;[1,2,3,4,5,6,7,8,9].forEach(i=>{$("v"+i).hidden=n!==i;$
 $("t1").onclick=()=>setTab(1);$("t2").onclick=()=>setTab(2);$("t3").onclick=()=>setTab(3);$("t4").onclick=()=>setTab(4);$("t5").onclick=()=>setTab(5);$("t6").onclick=()=>setTab(6);$("t7").onclick=()=>setTab(7);$("t8").onclick=()=>setTab(8);$("t9").onclick=()=>setTab(9);
 /* stock atelier */
 let stock=[],stockMoves=[];
-const SP=["Écran","Vitre arrière","Coque complète"];
+const SP=["Écran","Vitre arrière","Coque complète","Batterie","Connecteur de charge","Caméra arrière","Caméra avant","Haut-parleur","Écouteur interne","Micro","Vibreur","Boutons (power / volume)","Nappe (flex)","Lecteur d’empreinte","Plateau SIM"];
+/* menu du stock + cases de la nouvelle réparation : construits à partir de la même liste de pièces */
+(()=>{const sp=$("sp");sp.innerHTML=SP.map(p=>`<option>${esc(p)}</option>`).join("")+'<option value="__autre">Autre pièce (à préciser)…</option>';
+ const sw=document.createElement("label");sw.id="spw";sw.hidden=true;sw.innerHTML='Nom de la pièce<input id="sp2" maxlength="40" placeholder="Ex. Carte mère, antenne, écran LCD…" autocomplete="off">';sp.closest("label").after(sw);
+ sp.onchange=()=>{sw.hidden=sp.value!=="__autre";if(!sw.hidden)$("sp2").focus()};
+ const tpl=document.querySelector('#nd .it[data-p="Vitre arrière"]'),anchor=document.querySelector('#nd .it[data-p="Autre"]');
+ SP.slice(3).forEach(p=>{const el=tpl.cloneNode(true);el.dataset.p=p;const lb=el.querySelector(".ck");lb.lastChild.textContent=" "+p;el.querySelector(".ck input").checked=false;el.querySelector(".pp").hidden=true;anchor.before(el)});
+ document.querySelectorAll('#nd .it[data-p="Autre"] [data-k=label]').forEach(i=>i.placeholder="Ex. Carte mère, antenne…")})();
 async function loadStock(){
  try{const j=await api("stock_list");stock=j.rows;stockMoves=j.moves;$("ae").textContent="";
   $("sbl").innerHTML=brandList().map(b=>`<option value="${esc(b)}">`).join("");renderStock()}
@@ -633,11 +640,12 @@ function pushMove(m){stockMoves.unshift(m);stockMoves=stockMoves.slice(0,40);
  const box=$("smov");if(box.querySelector("p"))box.innerHTML="";box.insertAdjacentHTML("afterbegin",mvHtml(m,"new"));while(box.children.length>40)box.lastChild.remove()}
 $("ss").addEventListener("input",()=>renderStock());
 $("sf").onsubmit=async e=>{e.preventDefault();$("se").textContent="";
- try{const j=await api("stock_move",{piece:$("sp").value,brand:$("sb").value,model:$("sm").value,delta:$("sq").value,note:"Entrée en stock"});
+ try{const piece=$("sp").value==="__autre"?$("sp2").value.trim():$("sp").value;if(!piece){$("se").textContent="Indiquez le nom de la pièce.";return}
+  const j=await api("stock_move",{piece,brand:$("sb").value,model:$("sm").value,delta:$("sq").value,note:"Entrée en stock"});
   const i=stock.findIndex(r=>r.id===j.row.id);if(i>=0)stock[i]=j.row;else{stock.push(j.row);stock.sort((a,b)=>(a.piece+a.brand+a.model).localeCompare(b.piece+b.brand+b.model))}
   stockMoves.unshift(j.move);stockMoves=stockMoves.slice(0,40);$("ss").value="";renderStock(j.row.id);
   const c=$("q"+j.row.id);if(c){c.classList.add("pop");c.parentNode.classList.add("fin");setTimeout(()=>c.parentNode.classList.remove("fin"),700);c.parentNode.scrollIntoView({behavior:"smooth",block:"nearest"})}
-  $("sm").value="";$("sq").value=1;toast("Entrée enregistrée : "+j.row.piece+" "+j.row.brand+" "+j.row.model+" ("+j.row.qty+")")}
+  $("sm").value="";$("sq").value=1;if($("sp").value==="__autre")$("sp2").value="";toast("Entrée enregistrée : "+j.row.piece+" "+j.row.brand+" "+j.row.model+" ("+j.row.qty+")")}
  catch(x){if(x.message!=="auth")$("se").textContent=x.message==="invalid"?"Indiquez la marque, le modèle et une quantité.":"Enregistrement impossible ("+x.message+")."}};
 $("slist").addEventListener("click",async e=>{
  const card=e.target.closest(".sk");if(!card)return;const id=Number(card.dataset.id);
@@ -708,7 +716,7 @@ async function loadPrices(){
 function renderPrices(){
  const q=$("pq").value.trim().toLowerCase();
  const v=prices.filter(r=>!q||[r.piece,r.brand,r.label,r.quality,r.models].join(" ").toLowerCase().includes(q));
- $("pcs").innerHTML=[...new Set(prices.map(r=>r.piece))].map(x=>`<option value="${esc(x)}">`).join("");
+ $("pcs").innerHTML=[...new Set(SP.concat(prices.map(r=>r.piece)))].map(x=>`<option value="${esc(x)}">`).join("");
  $("brs").innerHTML=[...new Set(prices.map(r=>r.brand))].map(x=>`<option value="${esc(x)}">`).join("");
  let out="",last="";
  for(const r of v){const g=r.piece+" · "+r.brand;
