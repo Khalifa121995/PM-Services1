@@ -103,6 +103,12 @@ async function db() {
         starts date, ends date,
         updated_at timestamptz not null default now()
       )`;
+      await q`create table if not exists login_fails (
+        k text primary key,
+        fails integer not null default 0,
+        locked_until timestamptz,
+        updated_at timestamptz not null default now()
+      )`;
       await q`create table if not exists settings (
         key text primary key,
         value text not null,
@@ -267,6 +273,28 @@ const todayAbj = () => new Date().toLocaleDateString("en-CA", { timeZone: "Afric
 const promoLive = (p, today = todayAbj()) =>
   !!p && p.active && p.pct > 0 && p.pieces.length > 0 && (!p.starts || p.starts <= today) && (!p.ends || p.ends >= today);
 
+/* ---- protection contre les essais de mot de passe du super admin ----
+   Verrouillage par adresse IP (5 échecs = 10 min) + verrouillage général (30 échecs = 10 min, quel que soit l'IP). */
+const clientIp = (req) => String((req.headers["x-forwarded-for"] || "").split(",")[0] || req.headers["x-real-ip"] || "inconnue").trim().slice(0, 64) || "inconnue";
+async function loginLocked(q, req) {
+  const r = await q`select 1 from login_fails where k in (${"ip:" + clientIp(req)}, 'global') and locked_until > now() limit 1`;
+  return r.length > 0;
+}
+async function loginFailed(q, req) {
+  const hit = async (k, max) => {
+    await q`insert into login_fails (k, fails, updated_at) values (${k}, 1, now())
+      on conflict (k) do update set
+        fails = case when login_fails.updated_at < now() - interval '1 hour' then 1 else login_fails.fails + 1 end,
+        updated_at = now()`;
+    await q`update login_fails set fails = 0, locked_until = now() + interval '10 minutes' where k = ${k} and fails >= ${max}`;
+  };
+  await hit("ip:" + clientIp(req), 5);
+  await hit("global", 30);
+}
+async function loginOk(q, req) {
+  await q`delete from login_fails where k = ${"ip:" + clientIp(req)}`;
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* envoi d'e-mail via Resend */
@@ -294,4 +322,4 @@ async function sendMail({ to, subject, html, text }) {
   }
 }
 
-module.exports = { SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };
+module.exports = { loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };

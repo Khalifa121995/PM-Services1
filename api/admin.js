@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings } = require("./_lib");
+const { STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, loginLocked, loginFailed, loginOk } = require("./_lib");
 const { sendReport, sendMonthReport, periodData } = require("./_rapport");
 
 const one = (s, n = 200) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
@@ -167,9 +167,21 @@ module.exports = async (req, res) => {
     const pw = typeof b.password === "string" ? b.password : "";
     /* super admin : identifiant vide ou "admin" + mot de passe défini sur Vercel */
     if (!uname || uname === "admin") {
-      if (pw && same(pw, process.env.ADMIN_PASSWORD)) {
-        res.setHeader("Set-Cookie", cookie(token("super", 0), 43200));
-        return res.status(200).json({ ok: true, me: meOf({ role: "super", name: "Super admin", username: "admin", perms: PERM_KEYS }) });
+      try {
+        const q = await db();
+        if (await loginLocked(q, req)) {
+          await sleep(600);
+          return res.status(429).json({ ok: false, error: "locked" });
+        }
+        if (pw && same(pw, process.env.ADMIN_PASSWORD)) {
+          await loginOk(q, req);
+          res.setHeader("Set-Cookie", cookie(token("super", 0), 43200));
+          return res.status(200).json({ ok: true, me: meOf({ role: "super", name: "Super admin", username: "admin", perms: PERM_KEYS }) });
+        }
+        await loginFailed(q, req);
+      } catch (e) {
+        console.error("login super error", e && e.message);
+        return res.status(500).json({ ok: false, error: "db" });
       }
       await sleep(900);
       return res.status(401).json({ ok: false, error: "password" });
