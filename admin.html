@@ -885,13 +885,11 @@ function cmpStock(r){
  return stock.filter(s=>s.qty>0&&/ecran/.test(nz(s.piece))&&cmpKeys(s.model).some(k=>keys.has(k)))}
 const cmpBrands=r=>String(r.brands||"").split("/").map(x=>CB[x.trim().toUpperCase()]||x.trim()).filter(Boolean).join(" · ");
 function cmpCard(r,hits,note){
- const E=cmpEntries(r),on=new Set(hits.map(h=>h.raw)),same=CMP.filter(x=>x.id!==r.id&&x.models===r.models).map(x=>x.ref),st=cmpStock(r);
- return `<article class="c cmc" data-id="${r.id}"><div class="cmh"><b class="cmref">${esc(r.ref)}</b><span>${esc(cmpBrands(r))}${r.size?" · "+esc(r.size):""} · ${esc(r.quality||"")}</span></div>
+ const E=cmpEntries(r),on=new Set(hits.map(h=>h.raw)),st=cmpStock(r);
+ return `<article class="c cmc" data-id="${r.id}"><div class="cmh"><b class="cmref">${esc(r.ref)}</b><span>${esc(cmpBrands(r))}</span></div>
   ${note?`<p class="cmok">${note}</p>`:""}
-  ${can("cost")&&r.price!=null?`<p class="cmw">Prix d’achat fournisseur : <b>${Number(r.price).toFixed(2)} $</b>${r.code?" · code article "+esc(r.code):""}</p>`:(r.code?`<p class="cmw">Code article ${esc(r.code)}</p>`:"")}
   ${st.length?`<p class="cmst">${ic("check")} Déjà en stock à l’atelier : ${st.map(s=>esc(s.brand+" "+s.model)+" ×"+s.qty).join(", ")}</p>`:""}
-  ${same.length?`<p class="cmw">Même liste de compatibilité que la réf. ${same.map(esc).join(", ")}.</p>`:""}
-  <p class="cmw" style="margin-bottom:0">Même écran pour ${E.length} modèles :</p>
+  <p class="cmw" style="margin-bottom:0">Modèles compatibles (${E.length}) :</p>
   <div class="cmchips">${E.map(e=>`<i class="${on.has(e.raw)?"on":""}">${e.br?`<b>${esc(CB[e.br])}</b>`:""}${esc(e.body)}</i>`).join("")}</div>
   ${can("prices")?`<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="mini" data-cm="edit">Modifier</button><button type="button" class="mini d" data-cm="del">Suppr.</button></div>`:""}</article>`}
 function cmpRender(){
