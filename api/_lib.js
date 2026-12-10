@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const { neon } = require("@neondatabase/serverless");
 const SEED = require("./_seed");
+const COMPAT = require("./_compat_seed");
 
 const STATUSES = {
   recu: "Reçue",
@@ -124,6 +125,26 @@ async function db() {
         created_at timestamptz not null default now()
       )`;
       await q`create index if not exists visits_day on visits (day)`;
+      const hadCompat = (await q`select to_regclass('public.compat') as t`)[0].t;
+      await q`create table if not exists compat (
+        id serial primary key,
+        ref text not null,
+        brands text not null default '',
+        code text,
+        models text not null,
+        price numeric(8,2),
+        size text,
+        quality text not null default 'High Copy',
+        updated_at timestamptz not null default now()
+      )`;
+      await q`create unique index if not exists compat_ref on compat (lower(ref))`;
+      if (!hadCompat) {
+        // première installation : on charge la liste du fournisseur (facture proforma du 23/09/2025)
+        await q.transaction(
+          COMPAT.map((r) => q`insert into compat (ref, brands, code, models, price, size, quality)
+            values (${r.ref}, ${r.brands}, ${r.code}, ${r.models}, ${r.price}, ${r.size}, ${r.quality}) on conflict do nothing`)
+        );
+      }
       if (!had) {
         // première installation : on charge la liste de prix de départ
         await q.transaction(
@@ -171,6 +192,7 @@ const PERMS = {
   cash_out: "Faire des sorties de caisse (autorisation donnée par l’admin)",
   reports: "Envoyer les rapports par e-mail",
   banners: "Gérer les bannières publicitaires du site",
+  compat: "Vérifier la compatibilité des écrans (liste du fournisseur)",
   stats: "Voir les statistiques de visites du site",
   settings: "Régler le site : promotion, annonce, horaires, WhatsApp, frais de déplacement",
 };

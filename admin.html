@@ -84,6 +84,10 @@ header .btn.o{background:rgb(255 255 255/14%);color:#fff;border-color:rgb(255 25
 .tabs.main .tab{border:0;background:transparent;min-height:46px;border-radius:12px;font-size:.88rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
 .tabs.main .tab[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgb(10 42 107/30%)}
 .tabs.main .tab small{font-size:.7rem;font-weight:700;opacity:.8}
+.cmc{border-left:5px solid var(--blue)}.cmh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cmref{font-size:1.5rem;color:var(--navy);background:var(--mist);border-radius:10px;padding:2px 12px}.cmh span{font-size:.8rem;font-weight:700;color:var(--muted)}
+.cmok{margin-top:8px;font-weight:700;color:#0a7d3b}.cmok .i{width:1.1em;height:1.1em;vertical-align:-.15em}.cmw{margin-top:8px;color:var(--muted);font-size:.86rem}.cmst{margin-top:8px;background:#e6f6ec;border-radius:10px;padding:8px 10px;font-weight:700;color:#0a7d3b;font-size:.88rem}
+.cmchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.cmchips i{font-style:normal;font-size:.78rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;color:var(--ink)}.cmchips i b{color:var(--muted);font-size:.7rem;margin-right:3px}.cmchips i.on{background:var(--navy);border-color:var(--navy);color:#fff}.cmchips i.on b{color:#cfe0ff}
+.cmsec{font-weight:800;color:var(--navy);margin:16px 0 0}.cmrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--mist);cursor:pointer}.cmrow:last-of-type{border:0}.cmrow small{color:var(--muted)}
 .vk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.vk div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgb(10 42 107/6%)}.vk b{display:block;font-size:1.7rem;color:var(--navy);line-height:1.1}.vk span{font-size:.76rem;color:var(--muted);font-weight:700}.vk small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}.vk .big{background:var(--navy)}.vk .big b,.vk .big span,.vk .big small{color:#fff}
 .vbars{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:12px}.vbars i{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}.vbars i.z{background:var(--line);opacity:1}.vbars i:last-child{background:var(--navy);opacity:1}.vax{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:4px}
 .vg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vr{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;padding:6px 0;border-bottom:1px solid var(--mist)}.vr:last-child{border:0}.vr em{font-style:normal;font-weight:700;color:var(--navy)}
@@ -226,7 +230,7 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
   <button class="btn o" id="lo" type="button"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span class="tx">Quitter</span></button>
  </div></header>
  <div class="w">
-  <div class="tabs main"><button class="tab" id="t1" type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg> Atelier<small id="c1"></small></button><button class="tab" id="t4" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg> Archives<small id="c4"></small></button><button class="tab" id="t2" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg> Prix</button><button class="tab" id="t3" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg> Caisse</button><button class="tab" id="t5" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-stock"/></svg> Stock<small id="c5"></small></button><button class="tab" id="t6" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Équipe</button><button class="tab" id="t7" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-image"/></svg> Bannières</button><button class="tab" id="t8" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg> Réglages</button><button class="tab" id="t9" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg> Garanties</button><button class="tab" id="t10" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg> Visites<small id="c10"></small></button></div>
+  <div class="tabs main"><button class="tab" id="t1" type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg> Atelier<small id="c1"></small></button><button class="tab" id="t4" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg> Archives<small id="c4"></small></button><button class="tab" id="t2" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg> Prix</button><button class="tab" id="t3" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg> Caisse</button><button class="tab" id="t5" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-stock"/></svg> Stock<small id="c5"></small></button><button class="tab" id="t6" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Équipe</button><button class="tab" id="t7" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-image"/></svg> Bannières</button><button class="tab" id="t8" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg> Réglages</button><button class="tab" id="t9" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg> Garanties</button><button class="tab" id="t10" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg> Visites<small id="c10"></small></button><button class="tab" id="t11" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-device"/></svg> Compat.</button></div>
   <p class="err" id="ae" role="alert"></p>
   <section id="v1">
    <div class="kpis" id="kpis"></div>
@@ -338,6 +342,14 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
    <details class="c"><summary>Détail jour par jour</summary><div style="overflow-x:auto"><table class="vt" id="vtab"></table></div></details>
    <p class="note info" style="margin-top:10px"><b>Visite</b> = une personne qui ouvre le site (comptée une fois par session). <b>Visiteur unique</b> = un téléphone ou ordinateur différent. <b>Pages vues</b> = chaque ouverture ou actualisation de la page. Vos propres passages connectés à l’admin et les robots ne sont pas comptés.</p>
   </section>
+  <section id="v11" hidden>
+   <h3 style="color:var(--navy);margin-top:14px">Compatibilité des écrans</h3>
+   <p class="note info" style="margin-top:6px">Tapez le modèle du téléphone (Tecno, Infinix, Itel) ou une référence du fournisseur : vous voyez quel écran commander et quels autres modèles utilisent le même écran.</p>
+   <div class="c"><label>Modèle ou référence<input id="cmpq" type="search" placeholder="Ex. Spark 10, Hot 30i, X6516, BF7…" autocomplete="off" inputmode="search"></label></div>
+   <div id="cmpr"></div>
+   <details class="c"><summary id="cmpls">Toute la liste du fournisseur</summary><div id="cmpall"></div><button class="btn o" id="cmpadd" type="button" hidden style="margin-top:10px">+ Ajouter une référence</button></details>
+   <p class="note info" style="margin-top:10px">Liste tirée de la facture proforma du fournisseur Mecánico (Lucent Electronic Technology), du 23/09/2025 : écrans LCD complets noirs, qualité High Copy, pour Tecno, Infinix et Itel seulement. Avant de commander ou de monter un écran, comparez toujours la taille et le connecteur avec l’ancien : un nom proche n’est pas une garantie.</p>
+  </section>
   <section id="v8" hidden>
    <p class="note info">Tout ce qui change souvent sur le site se règle ici, sans toucher au code. Après « Enregistrer », le site est à jour en quelques secondes.</p>
    <form class="c g" id="sf8" style="margin-top:16px">
@@ -377,6 +389,21 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
  </form>
 </dialog>
 
+<dialog id="cmpd">
+ <form class="g" id="cmpf">
+  <h2 style="color:var(--navy)" id="cmpt">Référence d’écran</h2>
+  <input type="hidden" id="cmpid">
+  <label>Référence du fournisseur<input id="cmpref" placeholder="Ex. BF7, KG5K, X6516" maxlength="40" required></label>
+  <label>Marques (codes)<input id="cmpbr" placeholder="IN/IT/TE (Infinix, Itel, Tecno)" maxlength="30"></label>
+  <label>Code article (facultatif)<input id="cmpcode" maxlength="30" inputmode="numeric"></label>
+  <label>Taille (facultatif)<input id="cmpsize" placeholder="Ex. 6.82 pouces" maxlength="30"></label>
+  <label>Qualité<input id="cmpql" value="High Copy" maxlength="40"></label>
+  <label id="cmppw">Prix d’achat fournisseur (USD)<input id="cmpprice" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  <label>Modèles compatibles (séparés par des virgules)<textarea id="cmpmo" rows="6" placeholder="TE SPARK 10, TE POP 7 PRO, IN SMART 7, IT A60/A662L" required></textarea></label>
+  <p class="err" id="cmpe" role="alert"></p>
+  <div style="display:flex;gap:8px"><button class="btn" type="submit" style="flex:1">Enregistrer</button><button class="btn o" type="button" id="cmpcancel">Annuler</button></div>
+ </form>
+</dialog>
 <dialog id="pd">
  <form class="g" id="pf">
   <h2 style="color:var(--navy)" id="pdt">Prix</h2>
@@ -407,7 +434,7 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
    <label id="nbol" hidden style="margin-top:8px">Nom de la marque<input id="nbo" placeholder="Ex. Nokia, Lenovo…"></label></div>
   <div><label for="nm" style="margin-bottom:4px">2 · Modèle (tapez ou touchez dans la liste)</label>
    <input id="nm" placeholder="Choisissez d’abord la marque" autocomplete="off" required>
-   <div class="sg" id="nsg"></div><p id="nhint" class="note info" hidden></p><p id="nstk" class="stkb" hidden></p></div>
+   <div class="sg" id="nsg"></div><p id="nhint" class="note info" hidden></p><p id="ncmp" class="note info" hidden></p><p id="nstk" class="stkb" hidden></p></div>
   <fieldset class="pcs"><legend>Réparations (cochez)</legend>
    <div class="it" data-p="Écran"><label class="ck"><input type="checkbox"> Écran</label><div class="pp" hidden><label>Vente (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="sale"></label><label>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="cost"></label><small class="hint"></small></div></div>
    <div class="it" data-p="Vitre arrière"><label class="ck"><input type="checkbox"> Vitre arrière</label><div class="pp" hidden><label>Vente (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="sale"></label><label>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="cost"></label><small class="hint"></small></div></div>
@@ -562,7 +589,7 @@ const STRIP=/^(?:(?:galaxy|samsung|tecno|infinix|itel|xiaomi|huawei|oppo|vivo|re
 const nk=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim().replace(STRIP,"").replace(/ /g,"");
 function modelKeys(r){const seg=String(r.label).split("/").map(x=>x.trim()).filter(Boolean),pre=((seg[0]||"").match(/^\D*/)||[""])[0];
  const k=seg.map(x=>nk(/^\d/.test(x)?pre+x:x));String(r.models||"").split(",").forEach(x=>{if(x.trim())k.push(nk(x))});return k}
-function hint(){const h=$("nhint"),m=$("nm").value.trim();
+function hint(){compatHint();const h=$("nhint"),m=$("nm").value.trim();
  if(!m||!$("nbr").value){h.hidden=true;return}
  const b=brandVal().toLowerCase(),k=nk(m);
  if(prices.some(r=>(r.brand.toLowerCase()===b||r.brand==="Autres Android")&&modelKeys(r).includes(k))){h.hidden=true;return}
@@ -623,8 +650,8 @@ $("nsg").onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;$("
 $("nm").addEventListener("input",showModels);
 /* onglets */
 let prices=[],tab=1;
-function setTab(n){tab=n;[1,2,3,4,5,6,7,8,9,10].forEach(i=>{$("v"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)});if(n===2)loadPrices();if(n===3)loadCash();if(n===5)loadStock();if(n===6)loadTeam();if(n===7)loadBanners();if(n===8)loadSettings();if(n===9)loadWarranties();if(n===10)loadVisits()}
-$("t1").onclick=()=>setTab(1);$("t2").onclick=()=>setTab(2);$("t3").onclick=()=>setTab(3);$("t4").onclick=()=>setTab(4);$("t5").onclick=()=>setTab(5);$("t6").onclick=()=>setTab(6);$("t7").onclick=()=>setTab(7);$("t8").onclick=()=>setTab(8);$("t9").onclick=()=>setTab(9);$("t10").onclick=()=>setTab(10);
+function setTab(n){tab=n;[1,2,3,4,5,6,7,8,9,10,11].forEach(i=>{$("v"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)});if(n===2)loadPrices();if(n===3)loadCash();if(n===5)loadStock();if(n===6)loadTeam();if(n===7)loadBanners();if(n===8)loadSettings();if(n===9)loadWarranties();if(n===10)loadVisits();if(n===11)loadCompat()}
+$("t1").onclick=()=>setTab(1);$("t2").onclick=()=>setTab(2);$("t3").onclick=()=>setTab(3);$("t4").onclick=()=>setTab(4);$("t5").onclick=()=>setTab(5);$("t6").onclick=()=>setTab(6);$("t7").onclick=()=>setTab(7);$("t8").onclick=()=>setTab(8);$("t9").onclick=()=>setTab(9);$("t10").onclick=()=>setTab(10);$("t11").onclick=()=>setTab(11);
 /* stock atelier */
 let stock=[],stockMoves=[];
 const SP=["Écran","Vitre arrière","Coque complète","Batterie","Connecteur de charge","Caméra arrière","Caméra avant","Haut-parleur","Écouteur interne","Micro","Vibreur","Boutons (power / volume)","Nappe (flex)","Lecteur d’empreinte","Plateau SIM"];
@@ -763,6 +790,7 @@ $("pf").onsubmit=async e=>{e.preventDefault();
 /* ===== assistant ===== */
 const KB=[
  {q:"Créer une réparation",k:"nouvelle creer ajouter enregistrer dossier client deposer reparation",a:"<ol><li>Touchez <b>+ Nouvelle réparation</b> en haut.</li><li>Écrivez le nom et le téléphone du client (e-mail facultatif : il sera prévenu à chaque changement d’état).</li><li>Touchez la <b>marque</b>, puis le <b>modèle</b> dans la liste (ou tapez-le).</li><li>Cochez ce qu’il faut réparer : écran, vitre arrière, ensemble… Le prix de vente apparaît tout seul s’il est dans l’onglet Prix. Ajoutez le prix d’achat de la pièce.</li><li>Touchez <b>Enregistrer</b> : un code <b>PM-xxxxxx</b> est créé, à écrire sur le reçu du client.</li></ol>"},
+ {q:"Vérifier la compatibilité d’un écran",k:"compatibilite compatible ecran reference fournisseur tecno infinix itel commander equivalent meme ecran",a:"Onglet <b>Compat.</b> : tapez le modèle du téléphone (Tecno, Infinix ou Itel) ou la référence de l’écran (ex. <b>KG5K</b>). Vous voyez la <b>référence à commander</b> chez le fournisseur et la liste des autres modèles qui utilisent le même écran. Si vous avez déjà un écran compatible en stock, il est signalé. Vérifiez toujours le connecteur avant de commander."},
  {q:"Changer l’état",k:"etat statut changer modifier avancer diagnostic piece reparation prete",a:"Sur la carte du dossier, ouvrez la liste en haut à droite et choisissez le nouvel état : <b>Reçue → En diagnostic → En attente de pièce → En réparation → Prête à récupérer → Livrée</b>. Si le client a un e-mail, il est prévenu automatiquement."},
  {q:"Où va une réparation livrée ?",k:"livree livre archive archives terminee finie ranger encombre disparait",a:"Quand vous choisissez <b>Livrée</b>, le dossier est <b>archivé</b> : il quitte la liste de l’atelier et va dans l’onglet <b>Archives</b>. Vous y retrouvez tout par recherche (code, nom, téléphone, modèle) ou par période. Une réparation <b>annulée</b> est archivée aussi."},
  {q:"Rouvrir un dossier archivé",k:"rouvrir restaurer remettre retour archive erreur annuler livraison",a:"Allez dans <b>Archives</b>, retrouvez le dossier, puis changez son état (par exemple <b>Prête à récupérer</b> ou <b>En réparation</b>). Il revient aussitôt dans l’atelier."},
@@ -817,13 +845,100 @@ const can=p=>!!ME&&(ME.role==="super"||ME.perms.includes(p));
 function applyPerms(){
  const sup=ME.role==="super";
  $("who").textContent=ME.name+(sup?" · super admin":"");
- $("t6").hidden=!sup;$("t9").hidden=!sup;$("t7").hidden=!can("banners");$("t8").hidden=!can("settings");$("t10").hidden=!can("stats");$("t4").hidden=!can("archives");$("t2").hidden=!can("prices");$("t3").hidden=!can("cash");$("t5").hidden=!can("stock");
+ $("t6").hidden=!sup;$("t9").hidden=!sup;$("t7").hidden=!can("banners");$("t8").hidden=!can("settings");$("t10").hidden=!can("stats");$("t11").hidden=!canCmp();$("t4").hidden=!can("archives");$("t2").hidden=!can("prices");$("t3").hidden=!can("cash");$("t5").hidden=!can("stock");
  $("nb").hidden=!can("create");$("rp").hidden=!can("reports");$("rm").hidden=!can("reports");$("cpw").hidden=sup;
  document.querySelectorAll("#nd [data-k=cost]").forEach(i=>{const l=i.closest("label");if(l)l.hidden=!can("cost")});
  const n=[...document.querySelectorAll(".tabs.main .tab")].filter(t=>!t.hidden).length;
  document.querySelector(".tabs.main").style.gridTemplateColumns=n>6?"repeat(auto-fit,minmax(78px,1fr))":"repeat("+n+",1fr)";
  if(tab!==1&&$("t"+tab).hidden)setTab(1);
  if(rows.length)render()}
+/* ===== compatibilité des écrans (liste du fournisseur) ===== */
+let CMP=[],cmpLoaded=false,cmpLoading=null;
+const canCmp=()=>["compat","create","update","stock","prices"].some(can);
+const CB={IN:"Infinix",IT:"Itel",TE:"Tecno"};
+const cmpNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"");
+/* clés de recherche d'un nom : X6720(B) => x6720 et x6720b ; POP 9 (5G) => pop95g seulement ; (6.82) = taille, ignorée */
+function cmpKeys(alias){
+ const t=String(alias||"").trim(),base=t.replace(/\([^)]*\)/g," "),
+  real=[...t.matchAll(/\(([^)]*)\)/g)].map(m=>m[1].trim()).filter(g=>g&&!/^\d+([.,]\d+)?$/.test(g)),
+  one=real.filter(g=>g.length===1),multi=real.filter(g=>g.length>1),ks=new Set();
+ if(multi.length)ks.add(cmpNorm(base+real.join("")));
+ else{ks.add(cmpNorm(base));one.forEach(g=>ks.add(cmpNorm(base+g)));if(one.length>1)ks.add(cmpNorm(base+one.join("")))}
+ ks.delete("");return [...ks]}
+function cmpEntries(r){
+ if(r._e)return r._e;
+ r._e=String(r.models||"").split(",").map(x=>x.trim()).filter(Boolean).map(raw=>{
+  const m=/^(IN|IT|TE)\s+(.*)$/i.exec(raw),br=m?m[1].toUpperCase():"",body=m?m[2]:raw,al=body.split("/").map(x=>x.trim()).filter(Boolean);
+  return{raw,br,body:al.join(" / "),keys:[...new Set(al.flatMap(cmpKeys))]}});
+ return r._e}
+function cmpSearch(txt){
+ const q=cmpNorm(String(txt||"").replace(/^\s*(?:tecno|infinix|itel|te|in|it)\s+(?=\S)/i,""));
+ if(q.length<2)return null;
+ const ex=[],near=[];
+ for(const r of CMP){
+  const E=cmpEntries(r),hx=E.filter(e=>e.keys.includes(q)),byRef=cmpNorm(r.ref)===q;
+  if(hx.length||byRef){ex.push({r,hits:hx,byRef});continue}
+  if(q.length>=3){const hn=E.filter(e=>e.keys.some(k=>k.includes(q)));if(hn.length)near.push({r,hits:hn})}}
+ return{ex,near}}
+function cmpStock(r){
+ const keys=new Set(cmpEntries(r).flatMap(e=>e.keys));
+ return stock.filter(s=>s.qty>0&&/ecran/.test(nz(s.piece))&&cmpKeys(s.model).some(k=>keys.has(k)))}
+const cmpBrands=r=>String(r.brands||"").split("/").map(x=>CB[x.trim().toUpperCase()]||x.trim()).filter(Boolean).join(" · ");
+function cmpCard(r,hits,note){
+ const E=cmpEntries(r),on=new Set(hits.map(h=>h.raw)),same=CMP.filter(x=>x.id!==r.id&&x.models===r.models).map(x=>x.ref),st=cmpStock(r);
+ return `<article class="c cmc" data-id="${r.id}"><div class="cmh"><b class="cmref">${esc(r.ref)}</b><span>${esc(cmpBrands(r))}${r.size?" · "+esc(r.size):""} · ${esc(r.quality||"")}</span></div>
+  ${note?`<p class="cmok">${note}</p>`:""}
+  ${can("cost")&&r.price!=null?`<p class="cmw">Prix d’achat fournisseur : <b>${Number(r.price).toFixed(2)} $</b>${r.code?" · code article "+esc(r.code):""}</p>`:(r.code?`<p class="cmw">Code article ${esc(r.code)}</p>`:"")}
+  ${st.length?`<p class="cmst">${ic("check")} Déjà en stock à l’atelier : ${st.map(s=>esc(s.brand+" "+s.model)+" ×"+s.qty).join(", ")}</p>`:""}
+  ${same.length?`<p class="cmw">Même liste de compatibilité que la réf. ${same.map(esc).join(", ")}.</p>`:""}
+  <p class="cmw" style="margin-bottom:0">Même écran pour ${E.length} modèles :</p>
+  <div class="cmchips">${E.map(e=>`<i class="${on.has(e.raw)?"on":""}">${e.br?`<b>${esc(CB[e.br])}</b>`:""}${esc(e.body)}</i>`).join("")}</div>
+  ${can("prices")?`<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="mini" data-cm="edit">Modifier</button><button type="button" class="mini d" data-cm="del">Suppr.</button></div>`:""}</article>`}
+function cmpRender(){
+ const v=$("cmpq").value.trim(),R=$("cmpr");
+ $("cmpls").textContent="Toute la liste du fournisseur ("+CMP.length+" références)";
+ $("cmpall").innerHTML=CMP.map(r=>`<div class="cmrow" data-ref="${esc(r.ref)}"><div><b>${esc(r.ref)}</b> <small>${esc(cmpBrands(r))}${r.size?" · "+esc(r.size):""}</small></div><small>${cmpEntries(r).length} modèles</small></div>`).join("")||'<p style="color:var(--muted);margin-top:8px">Aucune référence enregistrée.</p>';
+ $("cmpadd").hidden=!can("prices");
+ if(!v){R.innerHTML='<p style="color:var(--muted);margin-top:12px">Écrivez un modèle (ex. <b>Spark 10</b>, <b>Hot 30i</b>, <b>Smart 7</b>, <b>A60</b>) ou le nom de l’écran (ex. <b>X6516</b>, <b>KG5K</b>).</p>';return}
+ const res=cmpSearch(v);
+ if(!res){R.innerHTML='<p style="color:var(--muted);margin-top:12px">Tapez au moins 2 caractères.</p>';return}
+ let h="";
+ if(res.ex.length)h+=`<p class="cmsec">Compatible : ${res.ex.length} référence${res.ex.length>1?"s":""} trouvée${res.ex.length>1?"s":""}</p>`+res.ex.map(x=>cmpCard(x.r,x.hits,ic("check")+" "+(x.hits.length?"Compatible : "+x.hits.map(e=>esc((e.br?CB[e.br]+" ":"")+e.body)).join(" ; "):"Référence du fournisseur"))).join("");
+ if(res.near.length)h+=`<p class="cmsec">${res.ex.length?"Noms proches":"Aucun nom exact, mais ces noms sont proches"} (à vérifier : ce n’est pas le même modèle)</p>`+res.near.slice(0,8).map(x=>cmpCard(x.r,x.hits,"Proche de : "+x.hits.slice(0,4).map(e=>esc((e.br?CB[e.br]+" ":"")+e.body)).join(" ; "))).join("");
+ if(!res.ex.length&&!res.near.length)h=`<div class="c" style="margin-top:12px"><b>Aucun écran de la liste fournisseur ne correspond à « ${esc(v)} ».</b><p class="cmw">Cette liste couvre seulement Tecno, Infinix et Itel. Vérifiez l’orthographe, ou cherchez avec la référence écrite au dos de l’écran ou sur la carte mère (ex. X6516, KG5K, BF7).</p></div>`;
+ R.innerHTML=h}
+async function loadCompat(){
+ try{CMP=(await api("compat_list")).rows;cmpLoaded=true;$("ae").textContent="";cmpRender();
+  if(can("stock")||can("create"))api("stock_list").then(x=>{stock=x.rows;stockMoves=x.moves;cmpRender()}).catch(()=>{})}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent="Chargement de la compatibilité impossible ("+e.message+")."}}
+$("cmpq").addEventListener("input",cmpRender);
+$("cmpall").addEventListener("click",e=>{const r=e.target.closest("[data-ref]");if(!r)return;$("cmpq").value=r.dataset.ref;cmpRender();$("cmpq").scrollIntoView({behavior:"smooth",block:"center"})});
+function openCmp(r){
+ $("cmpt").textContent=r?"Modifier la référence":"Ajouter une référence";$("cmpe").textContent="";
+ $("cmpid").value=r?r.id:"";$("cmpref").value=r?r.ref:"";$("cmpbr").value=r?r.brands:"";$("cmpcode").value=r&&r.code||"";$("cmpsize").value=r&&r.size||"";$("cmpql").value=r?r.quality:"High Copy";
+ $("cmpprice").value=r&&r.price!=null?r.price:"";$("cmppw").hidden=!can("cost");$("cmpmo").value=r?r.models:"";$("cmpd").showModal()}
+$("cmpadd").onclick=()=>openCmp(null);$("cmpcancel").onclick=()=>$("cmpd").close();
+$("cmpr").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-cm]");if(!b)return;
+ const r=CMP.find(x=>x.id===Number(b.closest("[data-id]").dataset.id));if(!r)return;
+ if(b.dataset.cm==="edit")openCmp(r);
+ else if(confirm("Supprimer la référence « "+r.ref+" » ?")){try{await api("compat_delete",{id:r.id});toast("Référence supprimée");loadCompat()}catch(x){if(x.message!=="auth"&&x.message!=="forbidden")toast("Suppression impossible ("+x.message+")")}}});
+$("cmpf").onsubmit=async e=>{e.preventDefault();$("cmpe").textContent="";
+ try{await api("compat_save",{id:$("cmpid").value||undefined,ref:$("cmpref").value,brands:$("cmpbr").value,code:$("cmpcode").value,size:$("cmpsize").value,quality:$("cmpql").value,price:$("cmpprice").value,models:$("cmpmo").value});
+  $("cmpd").close();toast("Référence enregistrée");loadCompat()}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("cmpe").textContent=x.message==="exists"?"Cette référence existe déjà.":x.message==="invalid"?"Indiquez la référence et au moins un modèle compatible.":"Enregistrement impossible ("+x.message+")."}};
+/* indice dans « Nouvelle réparation » : écran compatible pour Tecno / Infinix / Itel */
+async function compatHint(){
+ const el=$("ncmp"),m=$("nm").value.trim(),b=($("nbr").value||"").toLowerCase();
+ if(!m||!["tecno","infinix","itel"].includes(b)||!canCmp()){el.hidden=true;return}
+ if(!cmpLoaded){cmpLoading=cmpLoading||api("compat_list").then(j=>{CMP=j.rows;cmpLoaded=true}).catch(()=>{cmpLoading=null});await cmpLoading}
+ if(!cmpLoaded||m!==$("nm").value.trim()){return}
+ const res=cmpSearch(m);
+ if(!res||!res.ex.length){el.hidden=true;return}
+ const refs=res.ex.map(x=>"<b>"+esc(x.r.ref)+"</b>").join(" ou "),first=res.ex[0],others=cmpEntries(first.r).filter(e=>!first.hits.includes(e));
+ el.innerHTML="Écran compatible (liste du fournisseur) : réf. "+refs+". Même écran que "+others.slice(0,4).map(e=>esc((e.br?CB[e.br]+" ":"")+e.body)).join(", ")+(others.length>4?" et "+(others.length-4)+" autres":"")+". Vérifiez le connecteur avant de commander. Détail dans l’onglet Compat.";
+ el.hidden=false}
+$("nd").addEventListener("close",()=>{$("ncmp").hidden=true});
 /* ===== visites du site ===== */
 async function loadVisits(){
  try{const j=await api("visits_stats");$("ae").textContent="";renderVisits(j)}
@@ -900,7 +1015,7 @@ $("gwclear").onclick=async()=>{if(!confirm("Retirer la garantie de cette répara
 
 /* ===== équipe (super admin) ===== */
 let team=[],plabels={};
-const PRE=[["Technicien",["create","update","stock","archives"]],["Réceptionniste",["create","update","edit_price","archives"]],["Caissier",["cash","archives"]],["Gérant",["*"]],["Aucune",[]]];
+const PRE=[["Technicien",["create","update","stock","archives","compat"]],["Réceptionniste",["create","update","edit_price","archives","compat"]],["Caissier",["cash","archives"]],["Gérant",["*"]],["Aucune",[]]];
 function PERMS_ALL(){return ME&&ME.labels?ME.labels:plabels}
 function pbox(sel,idp){return Object.entries(PERMS_ALL()).map(([k,l])=>`<label class="ck"><input type="checkbox" value="${k}"${sel.includes(k)?" checked":""}> ${esc(l)}</label>`).join("")}
 function genPw(){const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",v=new Uint32Array(9);crypto.getRandomValues(v);return[...v].map(x=>a[x%a.length]).join("")}

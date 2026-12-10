@@ -238,6 +238,7 @@ module.exports = async (req, res) => {
       stock_list: ["stock", "create"], stock_move: ["stock"], stock_delete: ["stock"],
       update: ["update", "edit_price", "cost"],
       visits_stats: ["stats"],
+      compat_list: ["compat", "create", "update", "stock", "prices"], compat_save: ["prices"], compat_delete: ["prices"],
       settings_get: ["settings"], settings_save: ["settings"],
       banner_list: ["banners"], banner_save: ["banners"], banner_delete: ["banners"], banner_order: ["banners"],
     };
@@ -466,6 +467,46 @@ module.exports = async (req, res) => {
     if (b.action === "stock_delete") {
       await q`delete from stock where id = ${Number(b.id)}`;
       await logAct("Pièce supprimée du stock", `id ${Number(b.id)}`);
+      return res.status(200).json({ ok: true });
+    }
+    /* ---------- compatibilité des écrans (liste du fournisseur) ---------- */
+    if (b.action === "compat_list") {
+      const rows = await q`select id, ref, brands, code, models, price, size, quality, updated_at from compat order by id`;
+      return res.status(200).json({ ok: true, rows: rows.map((r) => ({ ...r, price: can("cost") && r.price != null ? Number(r.price) : null })) });
+    }
+    if (b.action === "compat_save") {
+      const ref = one(b.ref, 40), brands = one(b.brands, 30).toUpperCase(), code = one(b.code, 30) || null;
+      const size = one(b.size, 30) || null, quality = one(b.quality, 40) || "High Copy";
+      const list = [...new Set(String(b.models || "").split(/[,\n]+/).map((x) => one(x, 80)).filter(Boolean))].slice(0, 150);
+      const models = list.join(", ");
+      if (!ref || !list.length || models.length > 4000) return res.status(400).json({ ok: false, error: "invalid" });
+      let price = null;
+      if (can("cost") && b.price !== "" && b.price != null) {
+        price = Number(b.price);
+        if (!Number.isFinite(price) || price < 0 || price > 10000) return res.status(400).json({ ok: false, error: "invalid" });
+      }
+      try {
+        let row;
+        if (b.id) {
+          const id = Number(b.id);
+          row = can("cost")
+            ? (await q`update compat set ref = ${ref}, brands = ${brands}, code = ${code}, models = ${models}, price = ${price}, size = ${size}, quality = ${quality}, updated_at = now() where id = ${id} returning *`)[0]
+            : (await q`update compat set ref = ${ref}, brands = ${brands}, code = ${code}, models = ${models}, size = ${size}, quality = ${quality}, updated_at = now() where id = ${id} returning *`)[0];
+          if (!row) return res.status(404).json({ ok: false, error: "notfound" });
+        } else {
+          row = (await q`insert into compat (ref, brands, code, models, price, size, quality) values (${ref}, ${brands}, ${code}, ${models}, ${price}, ${size}, ${quality}) returning *`)[0];
+        }
+        await logAct(b.id ? "Compatibilité écran modifiée" : "Compatibilité écran ajoutée", ref);
+        return res.status(200).json({ ok: true, row: { ...row, price: can("cost") && row.price != null ? Number(row.price) : null } });
+      } catch (e) {
+        if (e && e.code === "23505") return res.status(409).json({ ok: false, error: "exists" });
+        throw e;
+      }
+    }
+    if (b.action === "compat_delete") {
+      const r = (await q`delete from compat where id = ${Number(b.id)} returning ref`)[0];
+      if (!r) return res.status(404).json({ ok: false, error: "notfound" });
+      await logAct("Compatibilité écran supprimée", r.ref);
       return res.status(200).json({ ok: true });
     }
     /* ---------- compteur de visites du site ---------- */
