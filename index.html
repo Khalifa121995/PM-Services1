@@ -527,5 +527,11 @@ function setSlides(rows){
 fetch("/api/bannieres").then(r=>r.json()).then(j=>{if(j.ok&&j.rows&&j.rows.length)setSlides(j.rows)}).catch(()=>{});
 go(0);auto();
 </script>
+<script>
+/* compteur de visites : identifiant anonyme + 1 visite par session, envoyé à /api/visite */
+(function(){try{var v="",n=1;try{v=localStorage.getItem("pm_vid")||"";if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now().toString(36);localStorage.setItem("pm_vid",v)}}catch(e){}
+try{if(sessionStorage.getItem("pm_s"))n=0;else sessionStorage.setItem("pm_s","1")}catch(e){}
+fetch("/api/visite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({v:v,n:n,r:document.referrer||""}),keepalive:true}).catch(function(){})}catch(e){}})();
+</script>
 </body>
 </html>

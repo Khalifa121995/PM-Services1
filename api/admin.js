@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, loginLocked, loginFailed, loginOk } = require("./_lib");
+const { STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, todayAbj, loginLocked, loginFailed, loginOk } = require("./_lib");
 const { sendReport, sendMonthReport, periodData } = require("./_rapport");
 
 const one = (s, n = 200) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
@@ -237,6 +237,7 @@ module.exports = async (req, res) => {
       price_list: ["prices", "create"], price_save: ["prices"], price_delete: ["prices"],
       stock_list: ["stock", "create"], stock_move: ["stock"], stock_delete: ["stock"],
       update: ["update", "edit_price", "cost"],
+      visits_stats: ["stats"],
       settings_get: ["settings"], settings_save: ["settings"],
       banner_list: ["banners"], banner_save: ["banners"], banner_delete: ["banners"], banner_order: ["banners"],
     };
@@ -466,6 +467,27 @@ module.exports = async (req, res) => {
       await q`delete from stock where id = ${Number(b.id)}`;
       await logAct("Pièce supprimée du stock", `id ${Number(b.id)}`);
       return res.status(200).json({ ok: true });
+    }
+    /* ---------- compteur de visites du site ---------- */
+    if (b.action === "visits_stats") {
+      const shift = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+      const t = todayAbj(), y = shift(t, -1), d7 = shift(t, -6), d30 = shift(t, -29);
+      const tot = (await q`select count(*) filter (where new_visit)::int as v, count(*)::int as p, count(distinct visitor)::int as u, min(created_at) as since from visits`)[0];
+      const uq = (await q`select count(distinct visitor) filter (where day >= ${d7}::date)::int as u7, count(distinct visitor) filter (where day >= ${d30}::date)::int as u30,
+        count(distinct visitor) filter (where day = ${t}::date)::int as u0, count(distinct visitor) filter (where day = ${y}::date)::int as u1 from visits where day >= ${d30}::date`)[0];
+      const rows = await q`select day::text as d, count(*) filter (where new_visit)::int as v, count(*)::int as p, count(distinct visitor)::int as u
+        from visits where day >= ${d30}::date group by day`;
+      const by = Object.fromEntries(rows.map((r) => [r.d, r]));
+      const series = [];
+      for (let i = 0; i < 30; i++) { const d = shift(d30, i); series.push({ d, v: by[d]?.v || 0, u: by[d]?.u || 0, p: by[d]?.p || 0 }); }
+      const sum = (from, k) => series.filter((x) => x.d >= from).reduce((a, x) => a + x[k], 0);
+      const win = (from, u) => ({ v: sum(from, "v"), p: sum(from, "p"), u });
+      const sources = await q`select source as name, count(*)::int as n from visits where new_visit and day >= ${d30}::date group by source order by n desc limit 8`;
+      const devices = await q`select device as name, count(*)::int as n from visits where new_visit and day >= ${d30}::date group by device order by n desc`;
+      return res.status(200).json({
+        ok: true, since: tot.since, series, sources, devices,
+        k: { today: win(t, uq.u0), yesterday: win(y, uq.u1), d7: win(d7, uq.u7), d30: win(d30, uq.u30), total: { v: tot.v, p: tot.p, u: tot.u } },
+      });
     }
     /* ---------- réglages du site : promo, annonce, horaires… ---------- */
     if (b.action === "settings_get") {

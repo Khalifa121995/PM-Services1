@@ -114,6 +114,16 @@ async function db() {
         value text not null,
         updated_at timestamptz not null default now()
       )`;
+      await q`create table if not exists visits (
+        id bigserial primary key,
+        day date not null,
+        visitor text,
+        device text,
+        source text,
+        new_visit boolean not null default false,
+        created_at timestamptz not null default now()
+      )`;
+      await q`create index if not exists visits_day on visits (day)`;
       if (!had) {
         // première installation : on charge la liste de prix de départ
         await q.transaction(
@@ -161,6 +171,7 @@ const PERMS = {
   cash_out: "Faire des sorties de caisse (autorisation donnée par l’admin)",
   reports: "Envoyer les rapports par e-mail",
   banners: "Gérer les bannières publicitaires du site",
+  stats: "Voir les statistiques de visites du site",
   settings: "Régler le site : promotion, annonce, horaires, WhatsApp, frais de déplacement",
 };
 const PERM_KEYS = Object.keys(PERMS);
