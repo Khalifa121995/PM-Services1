@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Espace atelier – PM Services</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#0a2a6b;--blue:#1d4fbf;--mist:#eef3fb;--line:#d4e0f2;--ink:#0a1b3d;--muted:#4a6288}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--mist);color:var(--ink);line-height:1.45}
+[hidden]{display:none!important}
+.w{max-width:1000px;margin:0 auto;padding:0 14px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+.btn.o{background:#fff;color:var(--navy)}
+label{display:block;font-size:.85rem;font-weight:700;color:var(--navy)}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;width:100%;max-width:380px}
+.box h1{font-size:1.3rem;color:var(--navy);margin-bottom:14px}
+.err{color:#b00020;font-weight:600;margin-top:10px;min-height:1.2em}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:60px;padding-top:8px;padding-bottom:8px}
+header h1{font-size:1.1rem;color:var(--navy);margin-right:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip b{margin-left:6px}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.top b{font-size:1.05rem;color:var(--navy)}
+.top small{color:var(--muted)}
+.top select{width:auto;min-width:190px;margin-left:auto;font-weight:700}
+.rc{margin:6px 0;padding:10px 12px;background:var(--mist);border:2px dashed var(--navy);border-radius:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rc small{color:var(--muted);flex:1;min-width:160px}.rc strong{font-size:1.5rem;letter-spacing:.06em;color:var(--navy);user-select:all}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stats div{background:var(--mist);border-radius:10px;padding:8px 10px;color:var(--muted);font-size:.85rem}.stats b{display:block;color:var(--ink);font-size:1.05rem}
+.solde{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--navy);color:#fff;font-size:1.1rem}.solde b{font-size:1.4rem}.solde.neg{background:#b00020}
+.co{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.co small{color:var(--muted);display:block}
+.src{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.src.web{background:#e3f0ff;color:#0a4fbf;border:1px solid #9cc2f5}.src.at{background:#e6f6ec;color:#0a6a3a;border:1px solid #9bd5b4}
+.c.web{border-left:6px solid #1d4fbf}.c.at{border-left:6px solid #0a8a4a}
+.st-recu{border-color:#c9a400}.st-diagnostic,.st-cours{border-color:var(--blue)}.st-piece{border-color:#d9731a}.st-pret{border-color:#0a8a4a}.st-livre{border-color:#8896ad}.st-annule{border-color:#b00020}
+.row{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-top:10px}
+.c a{color:var(--blue);font-weight:700}
+details{margin-top:6px;color:var(--muted)}
+summary{cursor:pointer;color:var(--navy);font-weight:700}
+details p{margin-top:4px;color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(480px,94vw)}
+dialog::backdrop{background:rgb(6 24 63/50%)}
+.g{display:grid;gap:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tab{flex:1;min-height:44px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:700;cursor:pointer;color:var(--navy)}
+.tab[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pg{margin-top:18px;color:var(--navy);font-size:1.05rem}
+.pr{display:grid;grid-template-columns:1fr 120px 120px auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}
+.pr small{color:var(--muted);display:block}
+.pr input{min-height:40px}
+.pr .acts{display:flex;gap:6px}
+.mini{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer;color:var(--navy)}
+.mini.d{color:#b00020}
+@media(max-width:600px){.pr{grid-template-columns:1fr}}
+@media(max-width:600px){.row{grid-template-columns:1fr}.top select{width:100%;margin-left:0}}
+.pcs{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:8px}.pcs legend{font-size:.85rem;font-weight:700;color:var(--navy);padding:0 4px}
+.ck{display:flex;gap:8px;align-items:center}.ck input{width:auto;min-height:0;margin:0;accent-color:var(--navy)}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.hint{grid-column:1/-1;color:var(--muted);font-weight:400}.hint.below{color:#b3261e;font-weight:600}
+#ntot{background:var(--mist);border-radius:10px;padding:8px 10px}
+
+/* ===== v2 : design ===== */
+body{background:linear-gradient(180deg,#dfe9fb 0,#f3f6fc 280px) fixed}
+header{background:linear-gradient(135deg,#071d4d,#1d4fbf);border:0;box-shadow:0 4px 18px rgb(10 42 107/28%)}
+header h1{color:#fff;display:flex;align-items:center;gap:10px;font-size:1.15rem}
+header h1 i{font-style:normal;background:#fff;color:var(--navy);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1rem}
+header .btn{border-color:#fff;background:#fff;color:var(--navy);min-height:40px;padding:0 14px;font-size:.88rem}
+header .btn.o{background:rgb(255 255 255/14%);color:#fff;border-color:rgb(255 255 255/50%)}
+.c{box-shadow:0 2px 10px rgb(10 42 107/6%);transition:box-shadow .15s}
+.c:hover{box-shadow:0 8px 24px rgb(10 42 107/13%)}
+.tabs.main{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;padding:6px;border-radius:16px;border:1px solid var(--line)}
+.tabs.main .tab{border:0;background:transparent;min-height:46px;border-radius:12px;font-size:.88rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.tabs.main .tab[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgb(10 42 107/30%)}
+.tabs.main .tab small{font-size:.7rem;font-weight:700;opacity:.8}
+.cmc{border-left:5px solid var(--blue)}.cmh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cmref{font-size:1.5rem;color:var(--navy);background:var(--mist);border-radius:10px;padding:2px 12px}.cmh span{font-size:.8rem;font-weight:700;color:var(--muted)}
+.cmok{margin-top:8px;font-weight:700;color:#0a7d3b}.cmok .i{width:1.1em;height:1.1em;vertical-align:-.15em}.cmw{margin-top:8px;color:var(--muted);font-size:.86rem}.cmst{margin-top:8px;background:#e6f6ec;border-radius:10px;padding:8px 10px;font-weight:700;color:#0a7d3b;font-size:.88rem}
+.cmchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.cmchips i{font-style:normal;font-size:.78rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;color:var(--ink)}.cmchips i b{color:var(--muted);font-size:.7rem;margin-right:3px}.cmchips i.on{background:var(--navy);border-color:var(--navy);color:#fff}.cmchips i.on b{color:#cfe0ff}
+.cmsec{font-weight:800;color:var(--navy);margin:16px 0 0}.cmrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--mist);cursor:pointer}.cmrow:last-of-type{border:0}.cmrow small{color:var(--muted)}
+.vk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.vk div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgb(10 42 107/6%)}.vk b{display:block;font-size:1.7rem;color:var(--navy);line-height:1.1}.vk span{font-size:.76rem;color:var(--muted);font-weight:700}.vk small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}.vk .big{background:var(--navy)}.vk .big b,.vk .big span,.vk .big small{color:#fff}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:12px}.vbars i{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}.vbars i.z{background:var(--line);opacity:1}.vbars i:last-child{background:var(--navy);opacity:1}.vax{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:4px}
+.vg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vr{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;padding:6px 0;border-bottom:1px solid var(--mist)}.vr:last-child{border:0}.vr em{font-style:normal;font-weight:700;color:var(--navy)}
+.vt{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}.vt th,.vt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.vt th:first-child,.vt td:first-child{text-align:left}.vt th{color:var(--muted);font-size:.74rem}
+@media(max-width:700px){.vk{grid-template-columns:repeat(2,1fr)}.vg2{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer}
+.kpi b{display:block;font-size:1.6rem;color:var(--navy);line-height:1.1}
+.kpi span{font-size:.76rem;color:var(--muted);font-weight:700}
+.kpi.warn b{color:#d9731a}.kpi.ok b{color:#0a8a4a}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}header .btn{padding:0 10px;font-size:.8rem}}
+.top select{border-width:2px;border-radius:999px;background:var(--mist)}
+.st-recu .top select{border-color:#c9a400}.st-pret .top select{border-color:#0a8a4a;background:#e6f6ec}.st-piece .top select{border-color:#d9731a}.st-cours .top select,.st-diagnostic .top select{border-color:var(--blue)}
+.arch{display:inline-block;background:#eef0f4;color:#4a5568;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.bar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px}.bar label{flex:1;min-width:180px}
+.note{background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:8px 12px;color:#6b5200;font-size:.88rem;margin-top:10px}
+/* choix de la marque */
+.brs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bt{min-height:46px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:700;color:var(--navy);cursor:pointer;padding:4px}
+.bt[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.sg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto}
+.sg button{border:1px solid var(--line);background:var(--mist);border-radius:999px;padding:6px 12px;font-weight:700;color:var(--navy);cursor:pointer;font-size:.85rem}
+.sg button:hover{background:#dbe7fb}
+.sg small{color:var(--muted)}
+/* assistant */
+.fab{position:fixed;right:16px;bottom:18px;z-index:20;min-height:52px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#1d4fbf,#0a2a6b);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgb(10 42 107/40%)}
+#as{position:fixed;right:12px;bottom:80px;width:min(390px,calc(100vw - 24px));height:min(560px,72vh);display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgb(6 24 63/35%);z-index:21;overflow:hidden;border:1px solid var(--line)}
+#as .ah{background:linear-gradient(135deg,#071d4d,#1d4fbf);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+#as .ah b{flex:1}#as .ah button{background:transparent;border:0;color:#fff;font-size:1.3rem;cursor:pointer;min-height:36px;min-width:36px}
+#am{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f7f9fd}
+.m{max-width:92%;padding:9px 12px;border-radius:14px;font-size:.92rem;line-height:1.45}
+.m.b{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.m.u{background:var(--navy);color:#fff;align-self:flex-end}
+.m ul,.m ol{margin:6px 0 0 18px}.m li{margin-top:3px}
+#aq{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--line);max-height:96px;overflow:auto}
+#aq button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:.78rem;font-weight:700;color:var(--navy);cursor:pointer}
+#af{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}#af input{min-height:42px}#af button{min-height:42px;padding:0 14px}
+#srcs .tab{min-height:38px;font-size:.78rem;padding:2px 4px}
+
+/* ===== v3 : design sans emoji ===== */
+.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s}.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgb(10 42 107/25%)}
+header .w{min-height:68px}header h1{gap:12px}header h1 span{font-weight:800;letter-spacing:.02em}
+.lg{height:42px;width:auto;border-radius:12px;background:#fff;padding:3px 6px;display:block}
+.lgl{display:block;width:210px;max-width:70%;margin:0 auto 14px;border-radius:12px}
+.box{border-radius:22px;box-shadow:0 18px 50px rgb(10 42 107/16%);padding:28px}.box h1{text-align:center}
+.tabs.main{box-shadow:0 6px 20px rgb(10 42 107/8%);border-radius:18px}.tabs.main .tab{gap:4px}.tabs.main .tab .i{width:1.35em;height:1.35em}
+.kpi{position:relative;padding:12px 52px 12px 14px;border-radius:16px;transition:transform .12s,box-shadow .12s}.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgb(10 42 107/12%)}
+.ki{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--mist);color:var(--navy)}
+.kpi.warn .ki{background:#fff1e0;color:#d9731a}.kpi.ok .ki{background:#e6f6ec;color:#0a8a4a}
+.chip{border-width:1px;padding:7px 14px}
+.c{--sc:#8896ad;border-radius:18px;padding:16px}.c.web,.c.at{border-left:5px solid var(--sc)}
+.st-recu{--sc:#c9a400}.st-diagnostic,.st-cours{--sc:#1d4fbf}.st-piece{--sc:#d9731a}.st-pret{--sc:#0a8a4a}.st-livre{--sc:#8896ad}.st-annule{--sc:#b00020}
+.top b{font-family:ui-monospace,Consolas,monospace;background:var(--mist);padding:3px 10px;border-radius:8px;letter-spacing:.04em}
+.src{display:inline-flex;align-items:center;gap:6px}.arch{display:inline-flex;align-items:center;gap:6px}
+.dev{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);margin-top:4px}
+.c small .i{margin-right:4px}
+dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%)}
+.sec{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:6px}
+.note.info{background:#eaf2ff;border-color:#b9d0f5;color:#0a2a6b;margin-top:8px}
+.bt{border-radius:14px;transition:transform .12s}.bt:hover{transform:translateY(-1px)}
+#ntot{background:linear-gradient(135deg,#eef3fb,#dfe9fb);border-radius:12px;padding:10px 12px}
+.fab{display:inline-flex;align-items:center;gap:8px}#as .ah .i{width:1.5em;height:1.5em}
+.empty,#list>p,#alist>p{text-align:center;padding:26px 10px;color:var(--muted)}
+@media(max-width:600px){header .btn .tx{display:none}header .btn{padding:0 12px}.lg{height:36px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tabs.main{grid-template-columns:repeat(5,1fr)}.tabs.main .tab{font-size:.78rem}
+.btn:active,.mini:active{transform:scale(.95)}.btn,.mini{transition:transform .12s,box-shadow .2s,background .2s}
+.sk{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;position:relative;overflow:hidden;transition:background .6s}
+.sk .skt small{display:block;color:var(--muted)}.sk .ska{grid-column:1/-1;display:flex;gap:8px}.sk .ska .mini{flex:1}
+.mini.in{color:#0d7a3a;border-color:#9bd5b0}.mini.outb{color:#b45309;border-color:#f0c48a}.mini:disabled{opacity:.45;cursor:not-allowed}
+.qty{min-width:56px;text-align:center;font-weight:800;font-size:1.5rem;color:var(--navy);background:var(--mist);border-radius:12px;padding:6px 10px}.qty.zero{color:#b00020;background:#fdecee}
+.qty.pop{animation:qpop .45s ease}@keyframes qpop{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+.sk.enter,.mv.new{animation:skIn .45s ease both}@keyframes skIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.sk.leave{animation:skOut .3s ease forwards}@keyframes skOut{to{opacity:0;transform:translateX(50px)}}
+.sk.fin{background:#dff5e7}.sk.fout{background:#ffeedb}
+.sk.shake{animation:shake .35s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fl{position:absolute;pointer-events:none;font-weight:800;font-size:1.2rem;animation:fup .85s ease-out forwards;z-index:3}.fl.p{color:#0d7a3a}.fl.m{color:#b45309}
+@keyframes fup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
+.mv{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
+.mv small{display:block;color:var(--muted)}.mv .ar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.mv.in .ar{background:#e6f7ec;color:#0d7a3a}.mv.out .ar{background:#fff1e0;color:#b45309}
+.stkb{background:#e8f7ee;border:1px solid #9bd5b0;color:#0d5a2b;border-radius:10px;padding:8px 12px;font-size:.9rem;margin-top:8px;font-weight:600;animation:skIn .35s ease both}
+.stk{grid-column:1/-1;background:#e8f7ee;border-radius:10px;padding:8px 10px;color:#0d5a2b;font-weight:600}
+@media(prefers-reduced-motion:reduce){.sk,.qty,.fl,.mv,.stkb{animation:none!important}}
+/* ===== v4 : comptes staff ===== */
+#who{font-size:.8rem;font-weight:700;color:#fff;background:rgb(255 255 255/16%);padding:5px 12px;border-radius:999px}
+.nocost .row{grid-template-columns:1fr 2fr}
+.tperms{display:grid;gap:6px;margin-top:8px}.tperms .ck{font-weight:600;color:var(--ink);background:var(--mist);border-radius:10px;padding:9px 10px}
+.tpre{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tpre .mini{min-height:36px;font-size:.82rem}
+.tpw{display:flex;gap:8px}.tpw .btn{white-space:nowrap}
+.logr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:.9rem}.logr small{color:var(--muted)}.logr b{color:var(--navy)}
+.off{opacity:.62}
+.bn{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+.bn img{width:150px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--mist)}
+.bn .bf{display:grid;gap:8px}.bn .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bprev{max-width:100%;max-height:150px;border-radius:10px;border:1px solid var(--line);display:block;margin-top:8px}
+@media(max-width:600px){.bn{grid-template-columns:1fr}.bn img{width:100%;height:auto;max-height:160px}.bn .r2{grid-template-columns:1fr}}
+.cred{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;color:var(--navy);user-select:all}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-stock" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h12M16 14h2"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-5h4v5"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol></svg>
+<main id="login">
+ <form class="box" id="lf">
+  <img class="lgl" src="/logo.jpg" alt="PM Services"><h1>Espace atelier</h1>
+  <label>Identifiant<input id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Votre identifiant"></label>
+  <small style="display:block;color:var(--muted);margin:4px 0 10px">Le propriétaire peut laisser vide ou écrire « admin ».</small>
+  <label>Mot de passe<input type="password" id="pw" autocomplete="current-password" required></label>
+  <p class="err" id="le" role="alert"></p>
+  <button class="btn" type="submit" style="width:100%;margin-top:6px">Se connecter</button>
+  <p style="text-align:center;margin-top:12px"><button type="button" class="mini" id="fg" style="border:0;text-decoration:underline">Mot de passe oublié ?</button></p>
+ </form>
+ <form class="box" id="ff" hidden>
+  <img class="lgl" src="/logo.jpg" alt="PM Services"><h1>Mot de passe oublié</h1>
+  <div id="ff1">
+   <label>Votre identifiant<input id="fu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+   <p style="color:var(--muted);font-size:.88rem;margin-top:8px">Nous envoyons un code à 6 chiffres à l’adresse e-mail enregistrée sur votre compte. Pas d’e-mail enregistré ? Demandez au propriétaire de vous créer un nouveau mot de passe.</p>
+  </div>
+  <div id="ff2" hidden>
+   <p class="note info" style="margin-bottom:10px">Si ce compte a une adresse e-mail, un code vient d’être envoyé. Il est valable 15 minutes.</p>
+   <label>Code reçu par e-mail<input id="fc" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+   <label style="margin-top:8px">Nouveau mot de passe (6 caractères minimum)<input type="password" id="fp" minlength="6" autocomplete="new-password"></label>
+  </div>
+  <p class="err" id="fe" role="alert"></p>
+  <button class="btn" type="submit" id="fs" style="width:100%;margin-top:6px">Envoyer le code</button>
+  <p style="text-align:center;margin-top:12px"><button type="button" class="mini" id="fb" style="border:0;text-decoration:underline">Retour à la connexion</button></p>
+ </form>
+</main>
+
+<div id="app" hidden>
+ <header><div class="w">
+  <h1><img class="lg" src="/logo.jpg" alt="PM Services"><span>Atelier</span></h1>
+  <span id="who"></span>
+  <button class="btn" id="nb" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="tx">Nouvelle réparation</span></button>
+  <button class="btn o" id="rf" type="button"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tx">Actualiser</span></button>
+  <button class="btn o" id="rp" type="button"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span class="tx">Rapport</span></button>
+  <button class="btn o" id="cpw" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span class="tx">Mot de passe</span></button>
+  <button class="btn o" id="lo" type="button"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span class="tx">Quitter</span></button>
+ </div></header>
+ <div class="w">
+  <div class="tabs main"><button class="tab" id="t1" type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg> Atelier<small id="c1"></small></button><button class="tab" id="t4" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg> Archives<small id="c4"></small></button><button class="tab" id="t2" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg> Prix</button><button class="tab" id="t3" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg> Caisse</button><button class="tab" id="t5" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-stock"/></svg> Stock<small id="c5"></small></button><button class="tab" id="t6" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Équipe</button><button class="tab" id="t7" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-image"/></svg> Bannières</button><button class="tab" id="t8" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg> Réglages</button><button class="tab" id="t9" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg> Garanties</button><button class="tab" id="t10" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg> Visites<small id="c10"></small></button><button class="tab" id="t11" type="button" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-device"/></svg> Compat.</button></div>
+  <p class="err" id="ae" role="alert"></p>
+  <section id="v1">
+   <div class="kpis" id="kpis"></div>
+   <div class="chips" id="chips"></div>
+   <div class="tabs" id="srcs" style="margin-top:0;margin-bottom:10px"><button class="tab" type="button" data-s="" aria-pressed="true">Toutes origines</button><button class="tab" type="button" data-s="en_ligne" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg> Commandées en ligne</button><button class="tab" type="button" data-s="atelier" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-store"/></svg> Enregistrées à l’atelier</button></div>
+   <label>Rechercher<input id="q" placeholder="Code, nom, téléphone, modèle…" autocomplete="off"></label>
+   <div id="list" aria-live="polite"></div>
+  </section>
+    <section id="v4" hidden>
+   <p class="note"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg> Ici se trouvent toutes les réparations <b>terminées</b> (Livrée) ou <b>annulées</b>. Elles ne gênent plus la liste de l’atelier. Pour en rouvrir une, changez simplement son état.</p>
+   <div class="bar">
+    <label>Rechercher dans les archives<input id="aqs" placeholder="Code, nom, téléphone, modèle…" autocomplete="off"></label>
+    <label style="max-width:190px;flex:0 0 190px">Période<select id="ap"><option value="all">Tout</option><option value="7">7 derniers jours</option><option value="month">Ce mois-ci</option></select></label>
+   </div>
+   <p id="asum" style="margin-top:10px;color:var(--navy);font-weight:700"></p>
+   <div id="alist" aria-live="polite"></div>
+  </section>
+  <section id="v2" hidden>
+   <div style="display:flex;gap:8px;align-items:end;margin-top:16px;flex-wrap:wrap">
+    <label style="flex:1;min-width:200px">Rechercher un prix<input id="pq" placeholder="Modèle, marque, pièce…" autocomplete="off"></label>
+    <button class="btn" id="pa" type="button">+ Ajouter un prix</button></div>
+   <div id="plist"></div>
+  </section>
+  <section id="v3" hidden>
+   <form class="c g" id="cdf" style="margin-top:16px"><h3 style="color:var(--navy)">Solde d’une date précise</h3>
+    <label>Date<input id="cd" type="date" required></label>
+    <button class="btn" type="submit">Mettre à jour le solde</button>
+    <button class="btn o" id="cdt" type="button">Revenir à aujourd’hui</button></form>
+   <div id="cs" style="margin-top:10px"></div>
+   <details class="c" style="margin-top:10px" open><summary id="crt">Réparations comptées</summary><div id="crl"></div></details>
+   <p class="note info" id="cnote" hidden>Les sorties de caisse sont réservées : seul l’admin peut en autoriser. Demandez-lui l’autorisation pour en enregistrer une.</p>
+   <form class="c g" id="cf"><h3 style="color:var(--navy)">Sortie de caisse</h3>
+    <label>Montant (F)<input id="ca" type="number" min="1" step="500" inputmode="numeric" required></label>
+    <label>Motif<input id="cr" placeholder="Ex. Achat de pièces, transport, repas…" maxlength="120" required></label>
+    <p class="err" id="ce" role="alert"></p>
+    <button class="btn" type="submit">Enregistrer la sortie</button></form>
+   <h3 class="pg" id="cot">Sorties d’aujourd’hui</h3><div id="clist"></div>
+   <details style="margin-top:14px"><summary id="cmt">Sorties de tout le mois</summary><div id="cmon"></div></details>
+   <div style="margin-top:16px"><button class="btn o" id="rm" type="button">Envoyer le rapport du mois</button></div>
+  </section>
+  <section id="v5" hidden>
+   <div class="c" id="stsum" style="margin-top:16px"></div>
+   <form class="c g" id="sf"><h3 style="color:var(--navy)">Ajouter une pièce au stock</h3>
+    <label>Pièce<select id="sp"><option>Écran</option></select></label>
+    <label>Marque<input id="sb" list="sbl" placeholder="Ex. Samsung" autocomplete="off" required></label><datalist id="sbl"></datalist>
+    <label>Modèle<input id="sm" placeholder="Ex. Galaxy A12" autocomplete="off" required></label>
+    <label>Quantité<input id="sq" type="number" min="1" max="999" value="1" inputmode="numeric" required></label>
+    <p class="err" id="se" role="alert"></p>
+    <button class="btn" type="submit">＋ Entrée en stock</button></form>
+   <h3 class="pg">Pièces à l’atelier</h3>
+   <input id="ss" placeholder="Rechercher (marque, modèle, pièce)…" autocomplete="off" style="margin-top:8px">
+   <div id="slist"></div>
+   <h3 class="pg">Derniers mouvements</h3><div id="smov"></div>
+  </section>
+  <section id="v6" hidden>
+   <p class="note info">Chaque membre du staff a son <b>propre compte</b> (identifiant + mot de passe). Vous, super admin, cochez ce qu’il a le droit de faire. Un compte désactivé ne peut plus se connecter. Les changements d’autorisations s’appliquent tout de suite.</p>
+   <div class="note" id="tnote" hidden></div>
+   <form class="c g" id="tf" style="margin-top:16px"><h3 style="color:var(--navy)">Ajouter un membre du staff</h3>
+    <label>Nom<input id="tn" maxlength="60" required autocomplete="off" placeholder="Ex. Awa Koné"></label>
+    <label>Identifiant de connexion<input id="tu" required autocomplete="off" autocapitalize="none" pattern="[a-zA-Z0-9._-]{3,30}" placeholder="Ex. awa.kone (3 à 30 lettres ou chiffres)"></label>
+    <label>E-mail (pour « mot de passe oublié », facultatif)<input id="tem" type="email" maxlength="120" autocomplete="off" placeholder="awa@exemple.com"></label>
+    <label>Mot de passe (6 caractères minimum)<span class="tpw"><input id="tp" type="text" required minlength="6" maxlength="100" autocomplete="new-password"><button class="btn o" type="button" id="tg">Générer</button></span></label>
+    <div><p class="sec">Autorisations</p><div class="tpre" id="tpre"></div><div class="tperms" id="tperms"></div></div>
+    <p class="err" id="te" role="alert"></p>
+    <button class="btn" type="submit">Créer le compte</button></form>
+   <h3 class="pg">Comptes du staff</h3><div id="tlist"></div>
+   <h3 class="pg">Journal d’activité</h3><div id="tlog"></div>
+  </section>
+  <section id="v7" hidden>
+   <p class="note info">Ce sont les bannières qui défilent en haut de la page d’accueil du site. Ajoutez une image, choisissez où elle mène, et elle apparaît en ligne en quelques secondes. Format conseillé : large (environ 1800 × 600). L’image est réduite automatiquement.</p>
+   <form class="c g" id="bf" style="margin-top:16px"><h3 style="color:var(--navy)" id="bft">Ajouter une bannière</h3>
+    <input type="hidden" id="bid">
+    <label>Image<input id="bimg" type="file" accept="image/*"></label>
+    <img id="bpv" class="bprev" alt="" hidden>
+    <label>Texte de l’image (pour les malvoyants et Google)<input id="balt" maxlength="200" placeholder="Ex. Giga promo : -20 % sur toutes nos réparations"></label>
+    <label>Au clic, mener vers<select id="blk"><option value="">Nulle part (image seule)</option><option value="#prix">Prix des pièces</option><option value="#reserver">Demander une réparation</option><option value="#domicile">Réparation à domicile</option><option value="#suivi">Suivre ma réparation</option><option value="#contact">Contact</option><option value="#autre">Autre lien (https://…)</option></select></label>
+    <label id="bolw" hidden>Lien complet<input id="bol" placeholder="https://…"></label>
+    <div class="r2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Afficher à partir du (facultatif)<input id="bst" type="date"></label><label>Jusqu’au (facultatif)<input id="ben" type="date"></label></div>
+    <label class="ck"><input type="checkbox" id="bac" checked> Bannière active (visible sur le site)</label>
+    <p class="err" id="be" role="alert"></p>
+    <div style="display:flex;gap:8px"><button class="btn" type="submit" style="flex:1" id="bsv">Ajouter la bannière</button><button class="btn o" type="button" id="bcx" hidden>Annuler</button></div></form>
+   <div id="bimp" class="note" hidden style="margin-top:12px">Aucune bannière enregistrée : le site affiche ses 3 bannières d’origine. <button class="mini" type="button" id="bim">Importer ces 3 bannières pour les gérer ici</button></div>
+   <h3 class="pg">Bannières du site</h3><div id="blist"></div>
+  </section>
+  <section id="v9" hidden>
+   <form class="c g" id="gwf" style="margin-top:16px" novalidate><h3 style="color:var(--navy)">Définir une garantie</h3>
+    <p style="color:var(--muted)">Entrez le code de la réparation, puis fixez le début et la fin de la garantie. Cet onglet est réservé à l’admin.</p>
+    <label>Code de la réparation<input id="gwc" placeholder="PM-123456" maxlength="9" autocomplete="off" style="text-transform:uppercase"></label>
+    <button class="btn" type="submit" id="gwfind">Chercher la réparation</button>
+    <p class="err" id="gwe" role="alert"></p>
+    <div id="gwbox" hidden>
+     <div class="c" id="gwinfo"></div>
+     <label style="margin-top:8px">Début de la garantie<input id="gws" type="date"></label>
+     <p class="sec" style="margin-top:10px">Durée (calcule la date de fin)</p>
+     <div class="tpre" id="gwdur"><button type="button" class="mini" data-m="1">1 mois</button><button type="button" class="mini" data-m="3">3 mois</button><button type="button" class="mini" data-m="6">6 mois</button><button type="button" class="mini" data-m="12">12 mois</button></div>
+     <label style="margin-top:8px">Fin de la garantie (expiration)<input id="gwend" type="date"></label>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="gwsave">Enregistrer la garantie</button><button type="button" class="mini d" id="gwclear" hidden>Retirer la garantie</button></div>
+    </div></form>
+   <h3 class="pg">Garanties enregistrées</h3>
+   <input id="gwq" placeholder="Rechercher (code, client, appareil)…" autocomplete="off" style="margin-top:8px">
+   <div id="gwlist"></div>
+  </section>
+  <section id="v10" hidden>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap"><h3 style="color:var(--navy)">Visites du site</h3><button class="btn o" id="vrf" type="button"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tx">Actualiser</span></button></div>
+   <p class="note info" id="vsince" style="margin-top:8px"></p>
+   <div class="vk" id="vk"></div>
+   <div class="c"><b style="color:var(--navy)">Visites par jour (30 derniers jours)</b><div class="vbars" id="vbars"></div><div class="vax" id="vax"></div></div>
+   <div class="vg2"><div class="c"><b style="color:var(--navy)">D’où viennent les visiteurs (30 j)</b><div id="vsrc"></div></div><div class="c"><b style="color:var(--navy)">Appareils (30 j)</b><div id="vdev"></div></div></div>
+   <details class="c"><summary>Détail jour par jour</summary><div style="overflow-x:auto"><table class="vt" id="vtab"></table></div></details>
+   <p class="note info" style="margin-top:10px"><b>Visite</b> = une personne qui ouvre le site (comptée une fois par session). <b>Visiteur unique</b> = un téléphone ou ordinateur différent. <b>Pages vues</b> = chaque ouverture ou actualisation de la page. Vos propres passages connectés à l’admin et les robots ne sont pas comptés.</p>
+  </section>
+  <section id="v11" hidden>
+   <h3 style="color:var(--navy);margin-top:14px">Compatibilité des écrans</h3>
+   <p class="note info" style="margin-top:6px">Tapez le modèle du téléphone (Tecno, Infinix, Itel) ou une référence du fournisseur : vous voyez quel écran commander et quels autres modèles utilisent le même écran.</p>
+   <div class="c"><label>Modèle ou référence<input id="cmpq" type="search" placeholder="Ex. Spark 10, Hot 30i, X6516, BF7…" autocomplete="off" inputmode="search"></label></div>
+   <div id="cmpr"></div>
+   <details class="c"><summary id="cmpls">Toute la liste du fournisseur</summary><div id="cmpall"></div><button class="btn o" id="cmpadd" type="button" hidden style="margin-top:10px">+ Ajouter une référence</button></details>
+   <p class="note info" style="margin-top:10px">Liste tirée de la facture proforma du fournisseur Mecánico (Lucent Electronic Technology), du 23/09/2025 : écrans LCD complets noirs, qualité High Copy, pour Tecno, Infinix et Itel seulement. Avant de commander ou de monter un écran, comparez toujours la taille et le connecteur avec l’ancien : un nom proche n’est pas une garantie.</p>
+  </section>
+  <section id="v8" hidden>
+   <p class="note info">Tout ce qui change souvent sur le site se règle ici, sans toucher au code. Après « Enregistrer », le site est à jour en quelques secondes.</p>
+   <form class="c g" id="sf8" style="margin-top:16px">
+    <h3 style="color:var(--navy)">Promotion sur les prix</h3>
+    <label class="ck"><input type="checkbox" id="pa"> Promotion active (les prix du site sont réduits)</label>
+    <div class="r2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Réduction (%)<input id="pp8" type="number" min="1" max="90" inputmode="numeric"></label>
+     <label>Arrondir les prix à<select id="ps"><option value="100">100 F</option><option value="500">500 F</option><option value="1000">1 000 F</option></select></label></div>
+    <div><b style="color:var(--navy);font-size:.92rem">Pièces concernées</b><div class="tperms" id="ppc"></div></div>
+    <div class="r2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Commence le (facultatif)<input id="pst" type="date"></label><label>Se termine le (facultatif)<input id="pen" type="date"></label></div>
+    <label>Message affiché au-dessus des prix (facultatif)<input id="ptx" maxlength="200" placeholder="Laissez vide : « GIGA PROMO : -20 % sur tous les écrans… »"></label>
+    <p class="note" id="pnote" style="margin-top:0"></p>
+    <h3 style="color:var(--navy);margin-top:6px">Annonce en haut du site</h3>
+    <label class="ck"><input type="checkbox" id="aa"> Afficher une annonce (ex. fermeture exceptionnelle, offre du week-end)</label>
+    <label>Texte<input id="atx" maxlength="200" placeholder="Ex. Atelier fermé lundi 1er décembre. Réouverture mardi 9h00."></label>
+    <label>Au clic, mener vers<select id="alk"><option value="">Nulle part (texte seul)</option><option value="#prix">Prix des pièces</option><option value="#reserver">Demander une réparation</option><option value="#domicile">Réparation à domicile</option><option value="#suivi">Suivre ma réparation</option><option value="#contact">Contact</option></select></label>
+    <h3 style="color:var(--navy);margin-top:6px">Infos de l’atelier</h3>
+    <div class="r2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Ouverture<input id="ho" maxlength="12" placeholder="9h00"></label><label>Fermeture<input id="hc" maxlength="12" placeholder="19h30"></label></div>
+    <label>Numéro WhatsApp (avec l’indicatif, chiffres seulement)<input id="wa8" inputmode="numeric" maxlength="20" placeholder="2250501903535"></label>
+    <label>Frais d’aller-retour à domicile (F)<input id="fee" type="number" min="0" inputmode="numeric"></label>
+    <label>Offre affichée sous les prix d’écran (vide = rien)<input id="so" maxlength="200"></label>
+    <label>Lien Facebook (vide = lien masqué)<input id="fbk8" maxlength="300" placeholder="https://www.facebook.com/…"></label>
+    <p class="err" id="se8" role="alert"></p>
+    <button class="btn" type="submit" id="sv8">Enregistrer les réglages</button></form>
+  </section>
+  <p style="height:40px"></p>
+ </div>
+</div>
+
+<dialog id="pwd">
+ <form class="g" id="pwf">
+  <h2 style="color:var(--navy)">Changer mon mot de passe</h2>
+  <label>Mot de passe actuel<input type="password" id="po1" autocomplete="current-password" required></label>
+  <label>Nouveau mot de passe (6 caractères minimum)<input type="password" id="po2" autocomplete="new-password" minlength="6" required></label>
+  <label>Répétez le nouveau mot de passe<input type="password" id="po3" autocomplete="new-password" minlength="6" required></label>
+  <p class="err" id="poe" role="alert"></p>
+  <div style="display:flex;gap:8px"><button class="btn" type="submit" style="flex:1">Enregistrer</button><button class="btn o" type="button" id="poc">Annuler</button></div>
+ </form>
+</dialog>
+
+<dialog id="cmpd">
+ <form class="g" id="cmpf">
+  <h2 style="color:var(--navy)" id="cmpt">Référence d’écran</h2>
+  <input type="hidden" id="cmpid">
+  <label>Référence du fournisseur<input id="cmpref" placeholder="Ex. BF7, KG5K, X6516" maxlength="40" required></label>
+  <label>Marques (codes)<input id="cmpbr" placeholder="IN/IT/TE (Infinix, Itel, Tecno)" maxlength="30"></label>
+  <label>Code article (facultatif)<input id="cmpcode" maxlength="30" inputmode="numeric"></label>
+  <label>Taille (facultatif)<input id="cmpsize" placeholder="Ex. 6.82 pouces" maxlength="30"></label>
+  <label>Qualité<input id="cmpql" value="High Copy" maxlength="40"></label>
+  <label id="cmppw">Prix d’achat fournisseur (USD)<input id="cmpprice" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  <label>Modèles compatibles (séparés par des virgules)<textarea id="cmpmo" rows="6" placeholder="TE SPARK 10, TE POP 7 PRO, IN SMART 7, IT A60/A662L" required></textarea></label>
+  <p class="err" id="cmpe" role="alert"></p>
+  <div style="display:flex;gap:8px"><button class="btn" type="submit" style="flex:1">Enregistrer</button><button class="btn o" type="button" id="cmpcancel">Annuler</button></div>
+ </form>
+</dialog>
+<dialog id="pd">
+ <form class="g" id="pf">
+  <h2 style="color:var(--navy)" id="pdt">Prix</h2>
+  <input type="hidden" id="pid">
+  <label>Pièce<input id="ppc" list="pcs" placeholder="Écran, Batterie, Connecteur de charge…" required></label>
+  <label>Marque<input id="pbr" list="brs" placeholder="Apple, Samsung…" required></label>
+  <label>Modèle(s)<input id="plb" placeholder="Ex. iPhone 13 / 13 MINI" required></label>
+  <label>Qualité (facultatif)<input id="pql" placeholder="Standard, Original, 2e qualité…"></label>
+  <label>Prix client (F) <small style="font-weight:400">affiché sur le site</small><input id="ppr" type="number" min="0" step="500" inputmode="numeric" required></label>
+  <label>Prix minimum négociable (F) <small style="font-weight:400">interne : jamais visible par le client</small><input id="pmin" type="number" min="0" step="500" inputmode="numeric" placeholder="Ex. 15000 (vide = pas de limite)"></label>
+  <label>Modèles d’une catégorie (facultatif, séparés par des virgules)<textarea id="pmo" placeholder="Ex. Samsung A12, Redmi 9A, Tecno Hot 12i"></textarea></label>
+  <datalist id="pcs"></datalist><datalist id="brs"></datalist>
+  <p class="err" id="pe" role="alert"></p>
+  <div style="display:flex;gap:8px"><button class="btn" type="submit" style="flex:1">Enregistrer</button><button class="btn o" type="button" id="pc">Annuler</button></div>
+ </form>
+</dialog>
+
+<dialog id="nd">
+ <form class="g" id="nf">
+  <h2 style="color:var(--navy)">Nouvelle réparation</h2>
+  <p class="sec">Client</p>
+  <label>Nom du client<input id="nn" autocomplete="off"></label>
+  <label>Téléphone<input id="nt" inputmode="tel" required></label>
+  <label>E-mail du client (facultatif)<input id="nem" type="email"></label>
+  <p class="sec">Appareil</p>
+  <div><label style="margin-bottom:6px">1 · Choisissez la marque</label>
+   <div class="brs" id="nbrs"></div>
+   <input type="hidden" id="nbr">
+   <label id="nbol" hidden style="margin-top:8px">Nom de la marque<input id="nbo" placeholder="Ex. Nokia, Lenovo…"></label></div>
+  <div><label for="nm" style="margin-bottom:4px">2 · Modèle (tapez ou touchez dans la liste)</label>
+   <input id="nm" placeholder="Choisissez d’abord la marque" autocomplete="off" required>
+   <div class="sg" id="nsg"></div><p id="nhint" class="note info" hidden></p><p id="ncmp" class="note info" hidden></p><p id="nstk" class="stkb" hidden></p></div>
+  <fieldset class="pcs"><legend>Réparations (cochez)</legend>
+   <div class="it" data-p="Écran"><label class="ck"><input type="checkbox"> Écran</label><div class="pp" hidden><label>Vente (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="sale"></label><label>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="cost"></label><small class="hint"></small></div></div>
+   <div class="it" data-p="Vitre arrière"><label class="ck"><input type="checkbox"> Vitre arrière</label><div class="pp" hidden><label>Vente (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="sale"></label><label>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="cost"></label><small class="hint"></small></div></div>
+   <div class="it" data-p="Coque complète"><label class="ck"><input type="checkbox"> Ensemble (coque complète)</label><div class="pp" hidden><label>Vente (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="sale"></label><label>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="cost"></label><small class="hint"></small></div></div>
+   <div class="it" data-p="Autre"><label class="ck"><input type="checkbox"> Autre</label><div class="pp" hidden><label style="grid-column:1/-1">Précisez<input data-k="label" placeholder="Ex. Batterie, connecteur…"></label><label>Vente (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="sale"></label><label>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-k="cost"></label></div></div>
+  </fieldset>
+  <p id="ntot"></p>
+  <label>Panne<textarea id="ni"></textarea></label>
+  <p class="err" id="ne" role="alert"></p>
+  <div style="display:flex;gap:8px"><button class="btn" type="submit" style="flex:1">Enregistrer</button><button class="btn o" type="button" id="nc">Annuler</button></div>
+ </form>
+</dialog>
+<button class="fab" id="fab" type="button" hidden aria-expanded="false" aria-controls="as"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg> Aide</button>
+<aside id="as" hidden aria-label="Assistant atelier">
+ <div class="ah"><span style="font-size:1.4rem"><svg class="i" aria-hidden="true"><use href="#i-bot"/></svg></span><b>Assistant PM Services</b><button type="button" id="ax" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div id="am" aria-live="polite"></div>
+ <div id="aq"></div>
+ <form id="af"><input id="ai" placeholder="Posez votre question…" autocomplete="off"><button class="btn" type="submit">OK</button></form>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+const ST={recu:"Reçue",diagnostic:"En diagnostic",piece:"En attente de pièce",cours:"En réparation",pret:"Prête à récupérer",livre:"Livrée",annule:"Annulée"};
+const $=id=>document.getElementById(id);
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows=[],filter="actives",src="";
+const archived=r=>r.status==="livre"||r.status==="annule";
+const ACT=["recu","diagnostic","piece","cours","pret"];
+const MSG={code:"Code incorrect ou expiré. Demandez un nouveau code.",email:"Adresse e-mail invalide.",password:"Identifiant ou mot de passe incorrect.",locked:"Trop d’essais. Réessayez dans 10 minutes.",disabled:"Ce compte est désactivé. Voyez le propriétaire.",forbidden:"Vous n’avez pas l’autorisation pour cette action.",dates:"Dates invalides.",username:"Identifiant invalide (3 à 30 lettres, chiffres, point, tiret).",exists:"Cet identifiant existe déjà.",weak:"Mot de passe trop court (6 caractères minimum).",config:"Le serveur n’est pas configuré (DATABASE_URL ou ADMIN_PASSWORD manquant sur Vercel).",db:"Erreur de base de données."};
+
+async function api(action,data){
+ const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action},data))});
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401&&action!=="login"&&action!=="change_password"){show(false);throw new Error("auth")}
+ if(r.status===403&&action!=="login"){toast("Action non autorisée pour votre compte");throw new Error("forbidden")}
+ if(!r.ok)throw new Error(j.error||("http"+r.status));
+ return j}
+function show(on){$("login").hidden=on;$("app").hidden=!on;$("fab").hidden=!on;if(!on)$("as").hidden=true}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+const fmt=d=>new Date(d).toLocaleString("fr-FR",{timeZone:"Africa/Abidjan",dateStyle:"short",timeStyle:"short"});
+
+function chips(){
+ const base=rows.filter(r=>!archived(r)&&(!src||r.source===src));
+ const n=k=>base.filter(r=>r.status===k).length;
+ const list=[["actives","En cours",base.length],...ACT.map(k=>[k,ST[k],n(k)])];
+ $("chips").innerHTML=list.map(([k,l,c])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${filter===k}">${esc(l)}<b>${c}</b></button>`).join("");
+ const all=rows.filter(r=>!archived(r)),nb=k=>all.filter(r=>r.status===k).length;
+ $("kpis").innerHTML=`<button type="button" class="kpi" data-k="actives"><i class="ki">${ic("wrench")}</i><b>${all.length}</b><span>En cours</span></button>
+  <button type="button" class="kpi warn" data-k="recu"><i class="ki">${ic("clock")}</i><b>${nb("recu")}</b><span>À prendre en charge</span></button>
+  <button type="button" class="kpi ok" data-k="pret"><i class="ki">${ic("check")}</i><b>${nb("pret")}</b><span>Prêtes à récupérer</span></button>
+  <button type="button" class="kpi" data-k="piece"><i class="ki">${ic("box")}</i><b>${nb("piece")}</b><span>En attente de pièce</span></button>`;
+ $("c1").textContent=all.length+" en cours";$("c4").textContent=(rows.length-all.length)+" dossiers"}
+function visible(){
+ const q=$("q").value.trim().toLowerCase();
+ return rows.filter(r=>!archived(r)&&(!src||r.source===src)&&(filter==="actives"||r.status===filter)&&
+  (!q||[r.code,r.name,r.phone,r.brand,r.model,r.piece].join(" ").toLowerCase().includes(q)))}
+function visibleArch(){
+ const q=$("aqs").value.trim().toLowerCase(),per=$("ap").value,now=new Date();
+ const from=per==="7"?Date.now()-7*864e5:per==="month"?new Date(now.getFullYear(),now.getMonth(),1).getTime():0;
+ return rows.filter(r=>archived(r)&&new Date(r.updated_at).getTime()>=from&&
+  (!q||[r.code,r.name,r.phone,r.brand,r.model,r.piece].join(" ").toLowerCase().includes(q))).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))}
+function renderArch(){
+ const v=visibleArch(),tot=v.filter(r=>r.status==="livre").reduce((s,r)=>s+(r.price||0),0);
+ $("asum").textContent=v.length?v.length+" dossier(s) · "+F(tot)+" F encaissés sur les réparations livrées":"";
+ $("alist").innerHTML=v.length?v.slice(0,150).map(card).join("")+(v.length>150?'<p style="margin-top:10px;color:var(--muted)">150 premiers résultats affichés : affinez la recherche.</p>':""):'<p style="margin-top:20px;color:var(--muted)">Aucun dossier archivé pour cette recherche.</p>'}
+function card(r){
+ const map=r.lat!=null?`https://www.google.com/maps?q=${r.lat},${r.lng}`:(r.address?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.address,r.city].filter(Boolean).join(", "))}`:"");
+ const dom=r.kind==="domicile";
+ const web=r.source==="en_ligne",at=r.source==="atelier";
+ const badge=web?'<span class="src web">'+ic("globe")+'Commandée en ligne</span>':at?'<span class="src at">'+ic("store")+'Enregistrée à l’atelier</span>':"";
+ return `<article class="c st-${esc(r.status)} ${web?"web":at?"at":""}" data-id="${r.id}">
+ <div class="top"><b>${esc(r.code)}</b>${badge}<small>${esc(fmt(r.created_at))}${web?" · "+(dom?"À domicile":"Dépôt à l’atelier"):""}</small>${archived(r)?`<span class="arch">${ic("box")}${r.status==="livre"?"Livrée":"Annulée"} le ${esc(fmt(r.updated_at))}</span>`:""}
+  <select data-f="status" aria-label="État de la réparation"${can("update")?"":" disabled"}>${Object.keys(ST).map(k=>`<option value="${k}"${k===r.status?" selected":""}>${esc(ST[k])}</option>`).join("")}</select></div>
+ <div>${esc(r.name||"Client")} · <a href="tel:${esc(String(r.phone).replace(/[^\d+]/g,""))}">${esc(r.phone)}</a></div>
+ ${r.email?`<div><small>${ic("mail")}${esc(r.email)} (prévenu à chaque changement d’état)</small></div>`:`<div><small>Pas d’e-mail : le client ne sera pas prévenu</small></div>`}
+ <div class="dev">${ic("device")}${esc([r.brand,r.model].filter(Boolean).join(" "))}${r.piece?" – "+esc(r.piece):""}</div>
+ <details><summary>Détails</summary>
+  <div class="rc"><small>Code de la réparation à écrire sur le reçu du client</small><strong>${esc(r.code)}</strong><button type="button" class="mini" data-copy="${esc(r.code)}">Copier</button></div>
+  <p><b>Panne :</b> ${esc(r.issue||"—")}</p>
+  ${dom?`<p><b>Adresse :</b> ${esc([r.address,r.city].filter(Boolean).join(", "))}${r.slot?" · "+esc(r.slot):""}</p>`:""}
+  ${map?`<p><a href="${esc(map)}" target="_blank" rel="noopener">Ouvrir la carte</a></p>`:""}
+  ${itemsHtml(r)}
+  <p><small>Mis à jour le ${esc(fmt(r.updated_at))}</small></p></details>
+ <div class="row"><label>Prix client (F)<input type="number" min="0" step="500" inputmode="numeric" data-f="price" value="${r.price??""}"${can("edit_price")?"":" readonly"}></label>
+  <label${can("cost")?"":" hidden"}>Achat (F)<input type="number" min="0" step="500" inputmode="numeric" data-f="cost" value="${r.cost??""}"${can("cost")?"":" readonly"}>${r.price!=null&&r.cost!=null?`<small style="font-weight:400">Marge : ${F(r.price-r.cost)} F</small>`:""}</label>
+  <label>Note interne<textarea data-f="note"${can("update")?"":" readonly"}>${esc(r.note||"")}</textarea></label></div>
+ ${can("delete")?`<div style="margin-top:10px"><button type="button" class="mini d" data-del="1">Supprimer cette réparation</button></div>`:""}</article>`}
+function render(){
+ chips();const v=visible();
+ $("list").innerHTML=v.length?v.map(card).join(""):'<p style="margin-top:20px;color:var(--muted)">'+ic("check")+' Aucune réparation dans cette vue. Les dossiers livrés sont dans l’onglet Archives.</p>';
+ renderArch()}
+
+async function load(){
+ try{rows=(await api("list")).rows;$("ae").textContent="";render()}
+ catch(e){if(e.message!=="auth")$("ae").textContent=MSG[e.message]||"Chargement impossible ("+e.message+")."}}
+
+const onChange=async e=>{
+ const t=e.target,f=t.dataset.f,art=t.closest("article");if(!f||!art)return;
+ const id=Number(art.dataset.id),val=t.value,cur=rows.find(r=>r.id===id);
+ if(f==="status"&&cur){
+  if(val==="livre"){
+   const warn=cur.price==null?"\nAttention : aucun prix n’est enregistré pour ce dossier.":"";
+   if(!confirm("Confirmer la remise du téléphone au client ("+cur.code+") ?\nLe dossier sera déplacé dans les ARCHIVES."+warn)){t.value=cur.status;return}}
+  else if(val==="annule"&&!confirm("Annuler la réparation "+cur.code+" ?\nLe dossier ira dans les archives.")){t.value=cur.status;return}
+  else if(val==="pret"&&cur.price==null&&!confirm("Aucun prix n’est enregistré pour "+cur.code+".\nMarquer quand même comme prête ?")){t.value=cur.status;return}}
+ try{const j=await api("update",{id,[f]:val});
+  const i=rows.findIndex(r=>r.id===id),was=i>-1?archived(rows[i]):false;if(i>-1)rows[i]=j.row;
+  let msg=f==="status"?(j.mail==="sent"?"Enregistré · e-mail envoyé au client":j.mail==="failed"?"Enregistré, mais l’e-mail n’a pas pu partir":"Enregistré (pas d’e-mail client)"):"Enregistré";
+  if(f==="status"&&archived(j.row)!==was){msg=(archived(j.row)?"Dossier archivé · ":"Dossier rouvert · ")+msg.replace("","");render()}
+  else if(f==="status"){art.className="c st-"+j.row.status+(j.row.source==="en_ligne"?" web":j.row.source==="atelier"?" at":"");chips()}
+  toast(msg)}
+ catch(x){if(x.message!=="auth"){toast("Échec de l’enregistrement");load()}}};
+$("list").addEventListener("change",onChange);$("alist").addEventListener("change",onChange);
+const onClick=async e=>{
+ const cp=e.target.closest("button[data-copy]");if(cp){const c=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast("Code "+c+" copié"),()=>toast("Code : "+c));return}
+ const b=e.target.closest("button[data-del]");if(!b)return;
+ const art=b.closest("article"),id=Number(art.dataset.id),r=rows.find(x=>x.id===id);if(!r)return;
+ if(!confirm("Supprimer définitivement la réparation "+r.code+" ("+(r.name||"client")+") ?\nCette action est irréversible."))return;
+ try{const j=await api("delete",{id});rows=rows.filter(x=>x.id!==id);render();
+  toast("Réparation supprimée")}
+ catch(x){if(x.message!=="auth")toast("Suppression impossible ("+x.message+")")}};
+$("list").addEventListener("click",onClick);$("alist").addEventListener("click",onClick);
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.k;render()};
+$("q").oninput=render;$("aqs").oninput=renderArch;$("ap").onchange=renderArch;
+$("kpis").onclick=e=>{const b=e.target.closest(".kpi");if(!b)return;filter=b.dataset.k;render()};
+$("srcs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;src=b.dataset.s;document.querySelectorAll("#srcs .tab").forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+$("rf").onclick=()=>tab===7?loadBanners():tab===6?loadTeam():tab===5?loadStock():tab===3?loadCash():tab===2?loadPrices():load();
+$("lo").onclick=async()=>{try{await api("logout")}catch(e){}ME=null;show(false)};
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";
+ try{const j=await api("login",{username:$("un").value.trim(),password:$("pw").value});$("pw").value="";ME=j.me;applyPerms();show(true);load()}
+ catch(x){$("le").textContent=MSG[x.message]||"Connexion impossible ("+x.message+")."}};
+$("nb").onclick=()=>{$("nf").reset();$("ne").textContent="";initBrands();$("nd").showModal();autoFill();
+ if(!prices.length)api("price_list").then(j=>{prices=j.rows;autoFill()}).catch(()=>{});
+ api("stock_list").then(j=>{stock=j.rows;autoFill()}).catch(()=>{})};
+$("rp").onclick=async()=>{try{const j=await api("report_now");toast("Rapport envoyé ("+j.count+" réparation(s))")}catch(x){if(x.message!=="auth")toast("Rapport non envoyé ("+x.message+")")}};
+function itemsHtml(r){let a=[];try{a=JSON.parse(r.items||"[]")}catch{}
+ return a.length?`<p><b>Réparations :</b> ${a.map(i=>esc(i.piece)+" – "+F(i.sale)+" F"+(can("cost")?" (achat "+F(i.cost)+" F)":"")).join(" · ")}</p>`:""}
+function sug(piece){const m=$("nm").value.trim().toLowerCase();if(!m)return null;let best=null,sc=0;
+ for(const r of prices.filter(x=>x.piece===piece)){
+  const segs=r.label.toLowerCase().split("/").concat((r.models||"").toLowerCase().split(",")).map(s=>s.trim()).filter(Boolean);
+  for(const s of segs){const v=s===m?1000:(m.includes(s)?s.length:0);if(v>sc){sc=v;best=r}}}
+ return best}
+function autoFill(){let s=0,c=0;
+ document.querySelectorAll("#nd .it").forEach(el=>{const on=el.querySelector(".ck input").checked;el.querySelector(".pp").hidden=!on;if(!on)return;
+  const sale=el.querySelector("[data-k=sale]"),h=el.querySelector(".hint");
+  if(h){const r=el.dataset.p==="Autre"?null:sug(el.dataset.p);h.textContent=r?"Prix en base : "+F(r.price)+" F ("+r.label+")"+(r.min_price!=null?" · Minimum négociable : "+F(r.min_price)+" F":""):"";
+   if(r&&(sale.value===""||sale.dataset.auto)){sale.value=r.price;sale.dataset.auto="1"}
+   const low=!!r&&r.min_price!=null&&sale.value!==""&&+sale.value<r.min_price;h.classList.toggle("below",low);if(low)h.textContent+=" — ⚠ sous le minimum";}
+  s+=+sale.value||0;c+=+el.querySelector("[data-k=cost]").value||0});
+ $("ntot").innerHTML=`Total client : <b>${F(s)} F</b> ${can("cost")?`· Achat : ${F(c)} F · Marge : <b>${F(s-c)} F</b>`:""}`;hint();stockUi()}
+const STRIP=/^(?:(?:galaxy|samsung|tecno|infinix|itel|xiaomi|huawei|oppo|vivo|realme|honor|apple|google)\s+)+/;
+const nk=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim().replace(STRIP,"").replace(/ /g,"");
+function modelKeys(r){const seg=String(r.label).split("/").map(x=>x.trim()).filter(Boolean),pre=((seg[0]||"").match(/^\D*/)||[""])[0];
+ const k=seg.map(x=>nk(/^\d/.test(x)?pre+x:x));String(r.models||"").split(",").forEach(x=>{if(x.trim())k.push(nk(x))});return k}
+function hint(){compatHint();const h=$("nhint"),m=$("nm").value.trim();
+ if(!m||!$("nbr").value){h.hidden=true;return}
+ const b=brandVal().toLowerCase(),k=nk(m);
+ if(prices.some(r=>(r.brand.toLowerCase()===b||r.brand==="Autres Android")&&modelKeys(r).includes(k))){h.hidden=true;return}
+ h.textContent=getItems().some(i=>+i.sale>0)?"Nouveau modèle : il sera ajouté automatiquement à la base des prix avec les prix saisis.":"Ce modèle n’est pas dans la base des prix. Saisissez un prix de vente pour l’y enregistrer automatiquement.";h.hidden=false}
+function getItems(){return [...document.querySelectorAll("#nd .it")].filter(el=>el.querySelector(".ck input").checked).map(el=>({
+ piece:el.dataset.p==="Autre"?(el.querySelector("[data-k=label]").value.trim()||"Autre"):el.dataset.p,
+ sale:el.querySelector("[data-k=sale]").value,cost:el.querySelector("[data-k=cost]").value}))}
+$("nd").addEventListener("input",e=>{if(e.target.dataset.k==="sale")delete e.target.dataset.auto;autoFill()});
+$("nc").onclick=()=>$("nd").close();
+$("nf").onsubmit=async e=>{e.preventDefault();
+ const brand=brandVal(),model=$("nm").value.trim(),phone=$("nt").value.trim(),items=getItems();$("ne").textContent="";
+ if(!brand){$("ne").textContent="Choisissez la marque du téléphone.";return}
+ if(phone.replace(/\D/g,"").length<8){$("ne").textContent="Numéro de téléphone trop court.";return}
+ const dup=rows.find(r=>!archived(r)&&r.phone.replace(/\D/g,"").slice(-8)===phone.replace(/\D/g,"").slice(-8)&&(r.model||"").toLowerCase()===model.toLowerCase());
+ if(dup&&!confirm("Un dossier en cours existe déjà pour ce numéro et ce modèle ("+dup.code+").\nCréer quand même une nouvelle réparation ?"))return;
+ const sale=items.reduce((a,i)=>a+(+i.sale||0),0),cost=items.reduce((a,i)=>a+(+i.cost||0),0);
+ if(items.length&&cost>sale&&!confirm("Attention : l’achat ("+F(cost)+" F) dépasse la vente ("+F(sale)+" F). Vous perdez "+F(cost-sale)+" F.\nEnregistrer quand même ?"))return;
+ const lows=[...document.querySelectorAll("#nd .it")].filter(el=>el.querySelector(".ck input").checked&&el.dataset.p!=="Autre").map(el=>{const r=sug(el.dataset.p),v=el.querySelector("[data-k=sale]").value;return r&&r.min_price!=null&&v!==""&&+v<r.min_price?el.dataset.p+" : "+F(+v)+" F (minimum "+F(r.min_price)+" F)":null}).filter(Boolean);
+ if(lows.length&&!confirm("Prix sous le minimum négociable :\n"+lows.join("\n")+"\nEnregistrer quand même ?"))return;
+ try{const j=await api("create",{name:$("nn").value,phone,email:$("nem").value,brand,model,items,issue:$("ni").value,use_stock:useStockIds()});
+  $("nd").close();const ad=j.added||[];if((j.stock_used||[]).length)api("stock_list").then(x=>{stock=x.rows;stockMoves=x.moves}).catch(()=>{});toast("Dossier créé : "+j.code+((j.stock_used||[]).length?" · pièce retirée du stock":"")+(ad.length?" · ajouté à la base des prix ("+ad.join(", ")+")":""));if(ad.length)api("price_list").then(x=>{prices=x.rows}).catch(()=>{});filter="actives";setTab(1);load()}
+ catch(x){$("ne").textContent=x.message==="invalid"?"Téléphone et modèle obligatoires.":"Création impossible ("+x.message+")."}};
+/* marque -> modèle */
+const CAT={
+ "Apple":["iPhone 6","iPhone 6S","iPhone 7","iPhone 7 Plus","iPhone 8","iPhone 8 Plus","iPhone X","iPhone XR","iPhone XS","iPhone XS Max","iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone 12 Mini","iPhone 12","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13 Mini","iPhone 13","iPhone 13 Pro","iPhone 13 Pro Max","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 17","iPhone 17 Air","iPhone 17 Pro","iPhone 17 Pro Max"],
+ "Samsung":["Galaxy A02","Galaxy A03","Galaxy A04","Galaxy A05","Galaxy A10","Galaxy A12","Galaxy A13","Galaxy A14","Galaxy A15","Galaxy A20","Galaxy A21s","Galaxy A22","Galaxy A23","Galaxy A24","Galaxy A25","Galaxy A30","Galaxy A31","Galaxy A32","Galaxy A33","Galaxy A34","Galaxy A35","Galaxy A50","Galaxy A51","Galaxy A52","Galaxy A53","Galaxy A54","Galaxy A55","Galaxy A70","Galaxy A71","Galaxy A72","Galaxy A73","Galaxy A80","Galaxy A9","Galaxy A90","Galaxy J7 Pro","Galaxy J8","Galaxy M11","Galaxy M12","Galaxy M33","Galaxy Note 9","Galaxy Note 10","Galaxy Note 20","Galaxy Note 20 Ultra","Galaxy S8","Galaxy S9","Galaxy S10","Galaxy S20","Galaxy S20 FE","Galaxy S21","Galaxy S21 Ultra","Galaxy S22","Galaxy S22 Plus","Galaxy S22 Ultra","Galaxy S23","Galaxy S23 Plus","Galaxy S23 Ultra","Galaxy S24","Galaxy S24 Plus","Galaxy S24 Ultra"],
+ "Tecno":["Spark 7","Spark 8","Spark 9","Spark 10","Spark 20","Spark Go","Camon 15","Camon 16","Camon 17","Camon 18","Camon 19","Camon 20","Pova 3","Pova 4","Phantom X"],
+ "Infinix":["Smart 5","Smart 6","Smart 7","Smart 8","Hot 9","Hot 10","Hot 11","Hot 12i","Hot 20","Hot 30","Hot 40","Hot 60i","Note 8","Note 10","Note 12","Zero 5G"],
+ "Itel":["A56","A58","A60","P37","P38","P40","S23","Vision 1","Vision 3"],
+ "Xiaomi":["Redmi 9","Redmi 9A","Redmi 9T","Redmi 10","Redmi 12","Redmi 13","Redmi Note 9","Redmi Note 10","Redmi Note 11","Redmi Note 12","Redmi Note 13","Poco X3","Poco X5","Poco X6","Poco M5"],
+ "Huawei":["Y6","Y7","Y9 2019","P20 Lite","P30 Lite","P30","P30 Pro","P40 Lite","P40","Nova 7","Nova 10 SE","Mate 30 Pro"],
+ "Oppo":["A15","A16","A17","A31","A53","A54","A57","A58","Reno 5","Reno 6","Reno 7","Reno 8"],
+ "Vivo":["Y12","Y20","Y21","Y33s","Y36","V20","V21","V23"],
+ "Realme":["C11","C15","C21","C25","C35","C55","9 Pro","10"],
+ "Honor":["Honor 8X","Honor 9S","Honor 50","Honor 70","Honor 90"],
+ "Google":["Pixel 4","Pixel 5","Pixel 6","Pixel 7","Pixel 8"]};
+function brandList(){const b=Object.keys(CAT);prices.forEach(r=>{if(r.brand&&r.brand!=="Autres Android"&&!b.includes(r.brand))b.push(r.brand)});return b}
+function modelList(br){
+ const out=(CAT[br]||[]).slice(),have=new Set(out.map(x=>x.toLowerCase()));
+ prices.filter(r=>r.brand===br&&r.brand!=="Autres Android").forEach(r=>{
+  const seg=r.label.split("/").map(x=>x.trim()).filter(Boolean),pre=((seg[0]||"").match(/^\D*/)||[""])[0];
+  seg.forEach(x=>{const m=/^\d/.test(x)?pre+x:x;if(!have.has(m.toLowerCase())){have.add(m.toLowerCase());out.push(m)}})});
+ return out}
+const brandVal=()=>$("nbr").value==="Autre"?($("nbo").value.trim()||"Autre"):$("nbr").value;
+function initBrands(){
+ $("nbr").value="";$("nbol").hidden=true;$("nm").placeholder="Choisissez d’abord la marque";
+ $("nbrs").innerHTML=[...brandList(),"Autre"].map(b=>`<button type="button" class="bt" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`).join("");
+ $("nsg").innerHTML="<small>Les modèles apparaîtront ici après le choix de la marque.</small>"}
+function showModels(){
+ const br=$("nbr").value;if(!br)return;
+ if(br==="Autre"){$("nsg").innerHTML="<small>Tapez le modèle dans la case ci-dessus.</small>";return}
+ const q=$("nm").value.trim().toLowerCase(),l=modelList(br).filter(m=>!q||m.toLowerCase().includes(q));
+ $("nsg").innerHTML=l.length?l.slice(0,40).map(m=>`<button type="button" data-m="${esc(m)}">${esc(m)}</button>`).join(""):"<small>Aucun modèle dans la liste : gardez ce que vous avez tapé.</small>"}
+$("nbrs").onclick=e=>{const b=e.target.closest(".bt");if(!b)return;
+ document.querySelectorAll("#nbrs .bt").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $("nbr").value=b.dataset.b;$("nbol").hidden=b.dataset.b!=="Autre";$("nm").value="";
+ $("nm").placeholder=b.dataset.b==="Autre"?"Ex. modèle du téléphone":"Ex. "+(modelList(b.dataset.b)[0]||"modèle");
+ showModels();autoFill();(b.dataset.b==="Autre"?$("nbo"):$("nm")).focus({preventScroll:false})};
+$("nsg").onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;$("nm").value=b.dataset.m;showModels();autoFill()};
+$("nm").addEventListener("input",showModels);
+/* onglets */
+let prices=[],tab=1;
+function setTab(n){tab=n;[1,2,3,4,5,6,7,8,9,10,11].forEach(i=>{$("v"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)});if(n===2)loadPrices();if(n===3)loadCash();if(n===5)loadStock();if(n===6)loadTeam();if(n===7)loadBanners();if(n===8)loadSettings();if(n===9)loadWarranties();if(n===10)loadVisits();if(n===11)loadCompat()}
+$("t1").onclick=()=>setTab(1);$("t2").onclick=()=>setTab(2);$("t3").onclick=()=>setTab(3);$("t4").onclick=()=>setTab(4);$("t5").onclick=()=>setTab(5);$("t6").onclick=()=>setTab(6);$("t7").onclick=()=>setTab(7);$("t8").onclick=()=>setTab(8);$("t9").onclick=()=>setTab(9);$("t10").onclick=()=>setTab(10);$("t11").onclick=()=>setTab(11);
+/* stock atelier */
+let stock=[],stockMoves=[];
+const SP=["Écran","Vitre arrière","Coque complète","Batterie","Connecteur de charge","Caméra arrière","Caméra avant","Haut-parleur","Écouteur interne","Micro","Vibreur","Boutons (power / volume)","Nappe (flex)","Lecteur d’empreinte","Plateau SIM"];
+/* menu du stock + cases de la nouvelle réparation : construits à partir de la même liste de pièces */
+(()=>{const sp=$("sp");sp.innerHTML=SP.map(p=>`<option>${esc(p)}</option>`).join("")+'<option value="__autre">Autre pièce (à préciser)…</option>';
+ const sw=document.createElement("label");sw.id="spw";sw.hidden=true;sw.innerHTML='Nom de la pièce<input id="sp2" maxlength="40" placeholder="Ex. Carte mère, antenne, écran LCD…" autocomplete="off">';sp.closest("label").after(sw);
+ sp.onchange=()=>{sw.hidden=sp.value!=="__autre";if(!sw.hidden)$("sp2").focus()};
+ const tpl=document.querySelector('#nd .it[data-p="Vitre arrière"]'),anchor=document.querySelector('#nd .it[data-p="Autre"]');
+ SP.slice(3).forEach(p=>{const el=tpl.cloneNode(true);el.dataset.p=p;const lb=el.querySelector(".ck");lb.lastChild.textContent=" "+p;el.querySelector(".ck input").checked=false;el.querySelector(".pp").hidden=true;anchor.before(el)});
+ document.querySelectorAll('#nd .it[data-p="Autre"] [data-k=label]').forEach(i=>i.placeholder="Ex. Carte mère, antenne…")})();
+async function loadStock(){
+ try{const j=await api("stock_list");stock=j.rows;stockMoves=j.moves;$("ae").textContent="";
+  $("sbl").innerHTML=brandList().map(b=>`<option value="${esc(b)}">`).join("");renderStock()}
+ catch(e){if(e.message!=="auth")$("ae").textContent="Chargement du stock impossible ("+e.message+")."}}
+function skCard(r,cls){return `<div class="sk${cls?" "+cls:""}" data-id="${r.id}"><div class="skt"><b>${esc(r.brand)} ${esc(r.model)}</b><small>${esc(r.piece)}</small></div><div class="qty${r.qty>0?"":" zero"}" id="q${r.id}">${r.qty}</div><div class="ska"><button type="button" class="mini in" data-sm="1">＋ Entrée</button><button type="button" class="mini outb" data-sm="-1"${r.qty<1?" disabled":""}>− Sortie</button><button type="button" class="mini d" data-sdel="1">Suppr.</button></div></div>`}
+function mvHtml(m,cls){const p=m.delta>0;return `<div class="mv ${p?"in":"out"}${cls?" "+cls:""}"><span class="ar">${p?"↑":"↓"}</span><div><b>${esc(m.label)}</b><small>${esc(m.note||"")} · ${esc(fmt(m.created_at))}</small></div><b>${p?"+":"−"}${Math.abs(m.delta)}</b></div>`}
+function stockSum(){const t=stock.reduce((a,r)=>a+r.qty,0),n=stock.filter(r=>r.qty>0).length,e=stock.filter(r=>r.piece==="Écran").reduce((a,r)=>a+r.qty,0);
+ $("stsum").innerHTML=`<div class="stats"><div>Pièces en stock<b id="stt">${t}</b></div><div>Écrans à l’atelier<b>${e}</b></div><div>Références dispo<b>${n}</b></div><div>Références épuisées<b>${stock.length-n}</b></div></div>`;
+ $("c5").textContent=t?t:""}
+function renderStock(newId){
+ const q=$("ss").value.trim().toLowerCase(),l=stock.filter(r=>!q||(r.brand+" "+r.model+" "+r.piece).toLowerCase().includes(q));
+ $("slist").innerHTML=l.length?l.map(r=>skCard(r,r.id===newId?"enter":"")).join(""):'<p style="margin-top:8px;color:var(--muted)">Aucune pièce en stock. Ajoutez-en avec le formulaire ci-dessus.</p>';
+ $("smov").innerHTML=stockMoves.length?stockMoves.map(m=>mvHtml(m)).join(""):'<p style="margin-top:8px;color:var(--muted)">Aucun mouvement.</p>';stockSum()}
+function floatTag(card,btn,txt,cls){const f=document.createElement("span");f.className="fl "+cls;f.textContent=txt;
+ f.style.left=(btn.offsetLeft+btn.offsetWidth/2-10)+"px";f.style.top=btn.offsetTop+"px";card.appendChild(f);setTimeout(()=>f.remove(),850)}
+function pushMove(m){stockMoves.unshift(m);stockMoves=stockMoves.slice(0,40);
+ const box=$("smov");if(box.querySelector("p"))box.innerHTML="";box.insertAdjacentHTML("afterbegin",mvHtml(m,"new"));while(box.children.length>40)box.lastChild.remove()}
+$("ss").addEventListener("input",()=>renderStock());
+$("sf").onsubmit=async e=>{e.preventDefault();$("se").textContent="";
+ try{const piece=$("sp").value==="__autre"?$("sp2").value.trim():$("sp").value;if(!piece){$("se").textContent="Indiquez le nom de la pièce.";return}
+  const j=await api("stock_move",{piece,brand:$("sb").value,model:$("sm").value,delta:$("sq").value,note:"Entrée en stock"});
+  const i=stock.findIndex(r=>r.id===j.row.id);if(i>=0)stock[i]=j.row;else{stock.push(j.row);stock.sort((a,b)=>(a.piece+a.brand+a.model).localeCompare(b.piece+b.brand+b.model))}
+  stockMoves.unshift(j.move);stockMoves=stockMoves.slice(0,40);$("ss").value="";renderStock(j.row.id);
+  const c=$("q"+j.row.id);if(c){c.classList.add("pop");c.parentNode.classList.add("fin");setTimeout(()=>c.parentNode.classList.remove("fin"),700);c.parentNode.scrollIntoView({behavior:"smooth",block:"nearest"})}
+  $("sm").value="";$("sq").value=1;if($("sp").value==="__autre")$("sp2").value="";toast("Entrée enregistrée : "+j.row.piece+" "+j.row.brand+" "+j.row.model+" ("+j.row.qty+")")}
+ catch(x){if(x.message!=="auth")$("se").textContent=x.message==="invalid"?"Indiquez la marque, le modèle et une quantité.":"Enregistrement impossible ("+x.message+")."}};
+$("slist").addEventListener("click",async e=>{
+ const card=e.target.closest(".sk");if(!card)return;const id=Number(card.dataset.id);
+ const del=e.target.closest("button[data-sdel]");
+ if(del){const r=stock.find(x=>x.id===id);if(!confirm("Supprimer "+(r?r.piece+" "+r.brand+" "+r.model:"cette pièce")+" du stock ?"))return;
+  try{await api("stock_delete",{id});card.classList.add("leave");setTimeout(()=>{stock=stock.filter(x=>x.id!==id);renderStock()},300);toast("Supprimé du stock")}
+  catch(x){if(x.message!=="auth")toast("Suppression impossible ("+x.message+")")}return}
+ const b=e.target.closest("button[data-sm]");if(!b||b.dataset.busy)return;
+ const d=Number(b.dataset.sm);b.dataset.busy="1";
+ try{const j=await api("stock_move",{id,delta:d,note:d>0?"Entrée":"Sortie atelier"});
+  const i=stock.findIndex(r=>r.id===id);if(i>=0)stock[i]=j.row;
+  floatTag(card,b,d>0?"+1":"−1",d>0?"p":"m");
+  const qe=$("q"+id);qe.textContent=j.row.qty;qe.classList.toggle("zero",j.row.qty<1);qe.classList.remove("pop");void qe.offsetWidth;qe.classList.add("pop");
+  const fc=d>0?"fin":"fout";card.classList.remove("fin","fout");void card.offsetWidth;card.classList.add(fc);setTimeout(()=>card.classList.remove(fc),700);
+  card.querySelector("[data-sm='-1']").disabled=j.row.qty<1;
+  pushMove(j.move);stockSum()}
+ catch(x){if(x.message==="insufficient"){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");toast("Stock épuisé")}else if(x.message!=="auth")toast("Mouvement impossible ("+x.message+")")}
+ finally{delete b.dataset.busy}});
+/* stock dans la nouvelle réparation */
+function stockFor(piece){const m=nk($("nm").value),b=brandVal().toLowerCase();if(!m||!b||piece==="Autre")return null;
+ return stock.find(r=>r.piece===piece&&r.qty>0&&r.brand.toLowerCase()===b&&nk(r.model)===m)||null}
+function stockUi(){
+ const av=SP.map(stockFor).filter(Boolean),bn=$("nstk");
+ if(av.length){bn.innerHTML=av.map(r=>`<b>${esc(r.piece)}</b> disponible à l’atelier (${r.qty} en stock)`).join(" · ");bn.hidden=false}else bn.hidden=true;
+ document.querySelectorAll("#nd .it").forEach(el=>{if(el.dataset.p==="Autre")return;
+  let bx=el.querySelector(".stk");
+  if(!bx){bx=document.createElement("label");bx.className="stk ck";bx.hidden=true;bx.innerHTML='<input type="checkbox" checked><span></span>';el.querySelector(".pp").appendChild(bx)}
+  const r=stockFor(el.dataset.p);
+  if(r){bx.hidden=false;bx.dataset.sid=r.id;bx.querySelector("span").textContent=el.dataset.p+" disponible à l’atelier ("+r.qty+") – retirer 1 du stock"}
+  else{bx.hidden=true;bx.dataset.sid=""}})}
+function useStockIds(){return [...document.querySelectorAll("#nd .it")].filter(el=>el.querySelector(".ck input").checked).map(el=>el.querySelector(".stk")).filter(bx=>bx&&!bx.hidden&&bx.querySelector("input").checked&&bx.dataset.sid).map(bx=>Number(bx.dataset.sid))}
+/* caisse */
+let cash=null,cashDate="";
+const todayAbj=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Abidjan"});
+async function loadCash(){
+ try{cash=await api("cash_summary",cashDate?{date:cashDate}:{});$("ae").textContent="";renderCash()}
+ catch(e){if(e.message!=="auth")$("ae").textContent="Chargement de la caisse impossible ("+e.message+")."}}
+function statsHtml(t,l,s,extra){return `<div class="c"${extra||""}><h3 style="color:var(--navy);margin-bottom:8px">${t}</h3><div class="stats">
+ <div>Ventes<b>${F(s.sales)} F</b></div><div>Achats<b>${F(s.cost)} F</b></div><div>Marge<b>${F(s.margin)} F</b></div><div>Sorties de caisse<b>− ${F(s.out)} F</b></div></div>
+ <p class="solde${s.solde<0?" neg":""}">${l} : <b>${F(s.solde)} F</b></p><small style="color:var(--muted)">${s.count} réparation(s) · solde = ventes − achats − sorties</small></div>`}
+function outsList(a){return a.length?a.slice().reverse().map(o=>`<div class="co" data-id="${o.id}"><div><b>${esc(o.reason)}</b><small>${esc(fmt(o.created_at))}</small></div><b>− ${F(o.amount)} F</b>${ME&&ME.role==="super"?'<button type="button" class="mini d" data-cdel="1">Suppr.</button>':""}</div>`).join(""):'<p style="margin-top:8px;color:var(--muted)">Aucune sortie.</p>'}
+function repsList(a){return a.length?a.map(r=>`<div class="co" style="grid-template-columns:1fr auto"><div><b>${esc(r.code)}</b> ${esc([r.brand,r.model].filter(Boolean).join(" "))}<small>${esc(r.name||"—")} · créée le ${esc(fmt(r.created_at))}${r.status==="annule"?" · annulée (non comptée)":""}</small></div><b>${F(r.price||0)} F</b></div>`).join(""):'<p style="margin-top:8px;color:var(--muted)">Aucune réparation créée ce jour-là.</p>'}
+function renderCash(){if(!cash)return;
+ $("cf").hidden=!can("cash_out");$("cnote").hidden=can("cash_out");
+ const td=todayAbj(),sel=cashDate||td,isT=sel===td,lbl=isT?"Aujourd’hui":"Le "+sel.split("-").reverse().join("/");
+ const mlbl=isT?"Ce mois-ci":new Date(sel+"T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+ $("cd").value=sel;
+ $("cs").innerHTML=statsHtml(lbl,isT?"Solde de la journée":"Solde du "+sel.split("-").reverse().join("/"),cash.day)+statsHtml(mlbl,"Solde du mois",cash.month,' style="margin-top:10px"');
+ $("crt").textContent="Réparations comptées – "+lbl.toLowerCase();$("crl").innerHTML=repsList(cash.day.rows||[]);
+ $("cot").textContent=isT?"Sorties d’aujourd’hui":"Sorties du "+sel.split("-").reverse().join("/");
+ $("cmt").textContent="Sorties de tout le mois";
+ $("clist").innerHTML=outsList(cash.day.outs);$("cmon").innerHTML=outsList(cash.month.outs)}
+$("cdf").onsubmit=e=>{e.preventDefault();cashDate=$("cd").value===todayAbj()?"":$("cd").value;loadCash()};
+$("cdt").onclick=()=>{cashDate="";loadCash()};
+$("cf").onsubmit=async e=>{e.preventDefault();$("ce").textContent="";
+ try{await api("cash_add",{amount:$("ca").value,reason:$("cr").value});$("cf").reset();toast("Sortie enregistrée");loadCash()}
+ catch(x){if(x.message!=="auth")$("ce").textContent=x.message==="invalid"?"Indiquez un montant et un motif.":"Enregistrement impossible ("+x.message+")."}};
+$("v3").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-cdel]");if(!b)return;
+ if(!confirm("Supprimer cette sortie de caisse ?"))return;
+ try{await api("cash_delete",{id:Number(b.closest(".co").dataset.id)});toast("Sortie supprimée");loadCash()}
+ catch(x){if(x.message!=="auth")toast("Suppression impossible ("+x.message+")")}});
+$("rm").onclick=async()=>{try{const j=await api("report_month");toast("Rapport du mois envoyé ("+j.count+" réparation(s))")}catch(x){if(x.message!=="auth")toast("Rapport non envoyé ("+x.message+")")}};
+const F=n=>new Intl.NumberFormat("fr-FR").format(n);
+async function loadPrices(){
+ try{prices=(await api("price_list")).rows;$("ae").textContent="";renderPrices()}
+ catch(e){if(e.message!=="auth")$("ae").textContent="Chargement des prix impossible ("+e.message+")."}}
+function renderPrices(){
+ const q=$("pq").value.trim().toLowerCase();
+ const v=prices.filter(r=>!q||[r.piece,r.brand,r.label,r.quality,r.models].join(" ").toLowerCase().includes(q));
+ $("pcs").innerHTML=[...new Set(SP.concat(prices.map(r=>r.piece)))].map(x=>`<option value="${esc(x)}">`).join("");
+ $("brs").innerHTML=[...new Set(prices.map(r=>r.brand))].map(x=>`<option value="${esc(x)}">`).join("");
+ let out="",last="";
+ for(const r of v){const g=r.piece+" · "+r.brand;
+  if(g!==last){out+=`<h3 class="pg">${esc(g)}</h3>`;last=g}
+  out+=`<div class="pr" data-id="${r.id}"><div><b>${esc(r.label)}</b>${r.quality?" – "+esc(r.quality):""}${r.models?`<small>${esc(r.models)}</small>`:""}</div>
+   <label style="font-size:.78rem">Prix (F)<input type="number" min="0" step="500" inputmode="numeric" data-p="price" value="${r.price}"></label>
+   <label style="font-size:.78rem">Minimum (F)<input type="number" min="0" step="500" inputmode="numeric" data-p="min_price" placeholder="—" value="${r.min_price??""}"></label>
+   <div class="acts"><button type="button" class="mini" data-a="edit">Modifier</button><button type="button" class="mini d" data-a="del">Suppr.</button></div></div>`}
+ $("plist").innerHTML=out||'<p style="margin-top:20px;color:var(--muted)">Aucun prix.</p>'}
+$("pq").oninput=renderPrices;
+$("plist").addEventListener("change",async e=>{
+ const t=e.target,fld=t.dataset.p;if(fld!=="price"&&fld!=="min_price")return;
+ const r=prices.find(x=>x.id===Number(t.closest(".pr").dataset.id));if(!r)return;
+ try{const j=await api("price_save",Object.assign({},r,{[fld]:t.value}));Object.assign(r,j.row);toast(fld==="price"?"Prix mis à jour : "+F(j.row.price)+" F":j.row.min_price==null?"Minimum retiré (pas de limite)":"Minimum mis à jour : "+F(j.row.min_price)+" F")}
+ catch(x){if(x.message!=="auth"){toast(x.message==="min_too_high"?"Le minimum ne peut pas dépasser le prix client":"Échec de l’enregistrement");loadPrices()}}});
+$("plist").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-a]");if(!b)return;
+ const r=prices.find(x=>x.id===Number(b.closest(".pr").dataset.id));if(!r)return;
+ if(b.dataset.a==="edit"){openPrice(r)}
+ else if(confirm("Supprimer « "+r.label+" » ?")){try{await api("price_delete",{id:r.id});prices=prices.filter(x=>x!==r);renderPrices();toast("Prix supprimé")}catch(x){if(x.message!=="auth")toast("Suppression impossible")}}});
+function openPrice(r){
+ $("pdt").textContent=r?"Modifier le prix":"Ajouter un prix";$("pe").textContent="";
+ $("pid").value=r?r.id:"";$("ppc").value=r?r.piece:"Écran";$("pbr").value=r?r.brand:"";$("plb").value=r?r.label:"";
+ $("pql").value=r&&r.quality||"";$("ppr").value=r?r.price:"";$("pmin").value=r&&r.min_price!=null?r.min_price:"";$("pmo").value=r&&r.models||"";$("pd").showModal()}
+$("pa").onclick=()=>openPrice(null);$("pc").onclick=()=>$("pd").close();
+$("pf").onsubmit=async e=>{e.preventDefault();
+ try{await api("price_save",{id:$("pid").value,piece:$("ppc").value,brand:$("pbr").value,label:$("plb").value,quality:$("pql").value,price:$("ppr").value,min_price:$("pmin").value,models:$("pmo").value});
+  $("pd").close();toast("Prix enregistré");loadPrices()}
+ catch(x){$("pe").textContent=x.message==="exists"?"Ce prix existe déjà (même pièce, marque, modèle et qualité).":x.message==="invalid"?"Remplissez pièce, marque, modèle et prix.":x.message==="min_too_high"?"Le minimum négociable ne peut pas dépasser le prix client.":"Enregistrement impossible ("+x.message+")."}};
+
+/* ===== assistant ===== */
+const KB=[
+ {q:"Créer une réparation",k:"nouvelle creer ajouter enregistrer dossier client deposer reparation",a:"<ol><li>Touchez <b>+ Nouvelle réparation</b> en haut.</li><li>Écrivez le nom et le téléphone du client (e-mail facultatif : il sera prévenu à chaque changement d’état).</li><li>Touchez la <b>marque</b>, puis le <b>modèle</b> dans la liste (ou tapez-le).</li><li>Cochez ce qu’il faut réparer : écran, vitre arrière, ensemble… Le prix de vente apparaît tout seul s’il est dans l’onglet Prix. Ajoutez le prix d’achat de la pièce.</li><li>Touchez <b>Enregistrer</b> : un code <b>PM-xxxxxx</b> est créé, à écrire sur le reçu du client.</li></ol>"},
+ {q:"Vérifier la compatibilité d’un écran",k:"compatibilite compatible ecran reference fournisseur tecno infinix itel commander equivalent meme ecran",a:"Onglet <b>Compat.</b> : tapez le modèle du téléphone (Tecno, Infinix ou Itel) ou la référence de l’écran (ex. <b>KG5K</b>). Vous voyez la <b>référence à commander</b> chez le fournisseur et la liste des autres modèles qui utilisent le même écran. Si vous avez déjà un écran compatible en stock, il est signalé. Vérifiez toujours le connecteur avant de commander."},
+ {q:"Changer l’état",k:"etat statut changer modifier avancer diagnostic piece reparation prete",a:"Sur la carte du dossier, ouvrez la liste en haut à droite et choisissez le nouvel état : <b>Reçue → En diagnostic → En attente de pièce → En réparation → Prête à récupérer → Livrée</b>. Si le client a un e-mail, il est prévenu automatiquement."},
+ {q:"Où va une réparation livrée ?",k:"livree livre archive archives terminee finie ranger encombre disparait",a:"Quand vous choisissez <b>Livrée</b>, le dossier est <b>archivé</b> : il quitte la liste de l’atelier et va dans l’onglet <b>Archives</b>. Vous y retrouvez tout par recherche (code, nom, téléphone, modèle) ou par période. Une réparation <b>annulée</b> est archivée aussi."},
+ {q:"Rouvrir un dossier archivé",k:"rouvrir restaurer remettre retour archive erreur annuler livraison",a:"Allez dans <b>Archives</b>, retrouvez le dossier, puis changez son état (par exemple <b>Prête à récupérer</b> ou <b>En réparation</b>). Il revient aussitôt dans l’atelier."},
+ {q:"Le code PM-xxxxxx",k:"code pm suivi client reçu numero suivre",a:"Chaque réparation a un code <b>PM-xxxxxx</b>. Le client le saisit avec son numéro de téléphone sur le site (rubrique suivi) pour voir l’état de son téléphone. Ouvrez <b>Détails</b> sur la carte pour le copier."},
+ {q:"Les prix",k:"prix tarif modifier ajouter liste ecran vitre coque catalogue",a:"Le <b>minimum</b> est le prix le plus bas que vous acceptez en négociation : il n’est jamais visible par le client. Onglet <b>Prix</b> : modifiez un prix directement dans sa case (il s’enregistre seul), ou <b>+ Ajouter un prix</b> pour un nouveau modèle. Ces prix servent à proposer automatiquement le total dans « Nouvelle réparation » et s’affichent sur le site."},
+ {q:"Prix d’achat et marge",k:"achat marge benefice gagne profit cout grossiste",a:"<b>Vente</b> = ce que paie le client. <b>Achat</b> = ce que vous avez payé au grossiste. <b>Marge = vente − achat</b>. Vous pouvez corriger ces montants dans la carte du dossier. L’application vous prévient si l’achat dépasse la vente."},
+ {q:"La caisse",k:"caisse sortie argent solde depense journee mois",a:"Onglet <b>Caisse</b> : vous voyez les ventes, achats, marge et <b>solde</b> du jour et du mois (solde = ventes − achats − sorties). Les <b>sorties de caisse</b> (transport, repas, pièces…) sont réservées : seul l’admin peut les enregistrer ou autoriser un membre de l’équipe à le faire (autorisation « Faire des sorties de caisse » dans Équipe)."},
+ {q:"La garantie",k:"garantie expiration date code reparation debut fin",a:"Onglet <b>Garanties</b> (admin seulement) : entrez le <b>code de la réparation</b> (PM-123456), choisissez la date de début puis la durée (1, 3, 6 ou 12 mois) ou la date de fin, et enregistrez. Le client voit sa garantie sur le site avec son code et son numéro."},
+ {q:"Le rapport par e-mail",k:"rapport email mail envoyer journee mois 18h59 automatique",a:"Un rapport de la journée part automatiquement chaque soir à <b>18h59</b>. Pour l’envoyer tout de suite, touchez <b>Envoyer le rapport</b> (en haut) ; le rapport du mois se trouve en bas de l’onglet Caisse."},
+ {q:"Supprimer un dossier",k:"supprimer effacer delete enlever dossier",a:"Ouvrez la carte puis <b>Supprimer cette réparation</b> (en bas). C’est <b>définitif</b> et le propriétaire reçoit un e-mail d’alerte. Pour simplement ranger un dossier terminé, ne le supprimez pas : mettez-le en <b>Livrée</b>, il ira dans les archives."},
+ {q:"Le client n’a pas reçu l’e-mail",k:"email mail client recu prevenu notification probleme",a:"Vérifiez que le dossier contient bien une adresse e-mail (sinon la carte affiche « Pas d’e-mail »). Après un changement d’état, un message en bas de l’écran indique si l’e-mail est parti. Si « l’e-mail n’a pas pu partir », vérifiez la configuration Resend sur Vercel."},
+ {q:"Rechercher un dossier",k:"rechercher chercher trouver retrouver recherche client",a:"Dans l’onglet Atelier, tapez dans <b>Rechercher</b> : code, nom, téléphone ou modèle. Pour un dossier terminé, cherchez dans l’onglet <b>Archives</b>."},
+ {q:"Origine : en ligne ou atelier",k:"origine ligne web atelier domicile commandee difference bleu vert",a:"<b>Commandée en ligne</b> (bordure bleue) : demande faite par le client sur le site, à l’atelier ou à domicile. <b>Enregistrée à l’atelier</b> (bordure verte) : dossier créé par vous avec « Nouvelle réparation »."},
+ {q:"Réparation à domicile",k:"domicile adresse carte localisation gps maps",a:"Une demande à domicile affiche l’adresse et le créneau. Ouvrez <b>Détails</b> puis <b>Ouvrir la carte</b> pour la localisation du client."}
+];
+const nz=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function findAns(q){const w=nz(q).split(/[^a-z0-9]+/).filter(x=>x.length>2);let best=null,sc=0;
+ for(const e of KB){const ks=nz(e.k+" "+e.q).split(/[^a-z0-9]+/);let n=0;
+  for(const x of w)for(const k of ks){if(k===x)n+=2;else if(x.length>=4&&k.length>=4&&(k.startsWith(x.slice(0,5))||x.startsWith(k.slice(0,5))))n+=1}
+  if(n>sc){sc=n;best=e}}
+ return sc>=2?best:null}
+function diag(){
+ const now=Date.now(),act=rows.filter(r=>!archived(r)),L=[];
+ const nm=r=>esc(r.code+(r.name?" · "+r.name:""));
+ const pret=act.filter(r=>r.status==="pret");
+ if(pret.length)L.push(`${ic("phone")} <b>${pret.length}</b> téléphone(s) prêt(s) : appelez ${pret.slice(0,4).map(nm).join(", ")}${pret.length>4?"…":""}.`);
+ const old=pret.filter(r=>now-new Date(r.updated_at)>3*864e5);
+ if(old.length)L.push(`${ic("clock")} <b>${old.length}</b> prêt(s) depuis plus de 3 jours, non récupéré(s) : relancez le client (${old.slice(0,3).map(nm).join(", ")}).`);
+ const rec=act.filter(r=>r.status==="recu"&&now-new Date(r.created_at)>864e5);
+ if(rec.length)L.push(`${ic("wrench")} <b>${rec.length}</b> dossier(s) « Reçue » depuis plus de 24 h : passez-les en diagnostic (${rec.slice(0,3).map(nm).join(", ")}).`);
+ const pc=act.filter(r=>r.status==="piece");
+ if(pc.length)L.push(`${ic("box")} <b>${pc.length}</b> en attente de pièce : ${pc.slice(0,3).map(nm).join(", ")}.`);
+ const np=act.filter(r=>r.price==null);
+ if(np.length)L.push(`${ic("tag")} <b>${np.length}</b> dossier(s) sans prix : ${np.slice(0,3).map(nm).join(", ")}.`);
+ const ne=act.filter(r=>!r.email);
+ if(ne.length)L.push(`${ic("mail")} <b>${ne.length}</b> client(s) sans e-mail : ils ne reçoivent pas de notification.`);
+ return L.length?"Voici ce que je remarque dans votre atelier :<ul>"+L.map(x=>"<li>"+x+"</li>").join("")+"</ul>":ic("check")+" Tout est en ordre : aucun dossier en retard. Bon travail !"}
+function say(who,html){const d=document.createElement("div");d.className="m "+who;d.innerHTML=html;$("am").appendChild(d);$("am").scrollTop=$("am").scrollHeight}
+function ask(q){say("u",esc(q));
+ if(/analys|retard|faire maintenant|priorit|atelier va|resume|bilan/.test(nz(q))){say("b",diag());return}
+ const e=findAns(q);
+ say("b",e?"<b>"+esc(e.q)+"</b><br>"+e.a:"Je n’ai pas bien compris. Essayez avec d’autres mots (ex. « archives », « prix », « caisse », « nouvelle réparation ») ou touchez une des questions ci-dessous.")}
+$("aq").innerHTML='<button type="button" data-d="1">'+ic("search")+' Analyser mon atelier</button>'+KB.slice(0,9).map((e,i)=>`<button type="button" data-i="${i}">${esc(e.q)}</button>`).join("");
+$("aq").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.d){say("u","Analyser mon atelier");say("b",diag())}else ask(KB[+b.dataset.i].q)};
+$("af").onsubmit=e=>{e.preventDefault();const v=$("ai").value.trim();if(!v)return;$("ai").value="";ask(v)};
+function openAsst(on){$("as").hidden=!on;$("fab").setAttribute("aria-expanded",on);if(on){if(!$("am").children.length)say("b","Bonjour. Je suis l’assistant de l’atelier. Je peux vous expliquer comment utiliser chaque partie du site, ou <b>analyser vos dossiers</b> pour vous dire quoi faire en priorité.");$("ai").focus()}}
+$("fab").onclick=()=>openAsst($("as").hidden);$("ax").onclick=()=>openAsst(false);
+setInterval(()=>{const a=document.activeElement;if(!$("app").hidden&&!$("nd").open&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))load()},60000);
+/* ===== droits du compte connecté ===== */
+let ME=null;
+const can=p=>!!ME&&(ME.role==="super"||ME.perms.includes(p));
+function applyPerms(){
+ const sup=ME.role==="super";
+ $("who").textContent=ME.name+(sup?" · super admin":"");
+ $("t6").hidden=!sup;$("t9").hidden=!sup;$("t7").hidden=!can("banners");$("t8").hidden=!can("settings");$("t10").hidden=!can("stats");$("t11").hidden=!canCmp();$("t4").hidden=!can("archives");$("t2").hidden=!can("prices");$("t3").hidden=!can("cash");$("t5").hidden=!can("stock");
+ $("nb").hidden=!can("create");$("rp").hidden=!can("reports");$("rm").hidden=!can("reports");$("cpw").hidden=sup;
+ document.querySelectorAll("#nd [data-k=cost]").forEach(i=>{const l=i.closest("label");if(l)l.hidden=!can("cost")});
+ const n=[...document.querySelectorAll(".tabs.main .tab")].filter(t=>!t.hidden).length;
+ document.querySelector(".tabs.main").style.gridTemplateColumns=n>6?"repeat(auto-fit,minmax(78px,1fr))":"repeat("+n+",1fr)";
+ if(tab!==1&&$("t"+tab).hidden)setTab(1);
+ if(rows.length)render()}
+/* ===== compatibilité des écrans (liste du fournisseur) ===== */
+let CMP=[],cmpLoaded=false,cmpLoading=null;
+const canCmp=()=>["compat","create","update","stock","prices"].some(can);
+const CB={IN:"Infinix",IT:"Itel",TE:"Tecno"};
+const cmpNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"");
+/* clés de recherche d'un nom : X6720(B) => x6720 et x6720b ; POP 9 (5G) => pop95g seulement ; (6.82) = taille, ignorée */
+function cmpKeys(alias){
+ const t=String(alias||"").trim(),base=t.replace(/\([^)]*\)/g," "),
+  real=[...t.matchAll(/\(([^)]*)\)/g)].map(m=>m[1].trim()).filter(g=>g&&!/^\d+([.,]\d+)?$/.test(g)),
+  one=real.filter(g=>g.length===1),multi=real.filter(g=>g.length>1),ks=new Set();
+ if(multi.length)ks.add(cmpNorm(base+real.join("")));
+ else{ks.add(cmpNorm(base));one.forEach(g=>ks.add(cmpNorm(base+g)));if(one.length>1)ks.add(cmpNorm(base+one.join("")))}
+ ks.delete("");return [...ks]}
+function cmpEntries(r){
+ if(r._e)return r._e;
+ r._e=String(r.models||"").split(",").map(x=>x.trim()).filter(Boolean).map(raw=>{
+  const m=/^(IN|IT|TE)\s+(.*)$/i.exec(raw),br=m?m[1].toUpperCase():"",body=m?m[2]:raw,al=body.split("/").map(x=>x.trim()).filter(Boolean);
+  return{raw,br,body:al.join(" / "),keys:[...new Set(al.flatMap(cmpKeys))]}});
+ return r._e}
+function cmpSearch(txt){
+ const q=cmpNorm(String(txt||"").replace(/^\s*(?:tecno|infinix|itel|te|in|it)\s+(?=\S)/i,""));
+ if(q.length<2)return null;
+ const ex=[],near=[];
+ for(const r of CMP){
+  const E=cmpEntries(r),hx=E.filter(e=>e.keys.includes(q)),byRef=cmpNorm(r.ref)===q;
+  if(hx.length||byRef){ex.push({r,hits:hx,byRef});continue}
+  if(q.length>=3){const hn=E.filter(e=>e.keys.some(k=>k.includes(q)));if(hn.length)near.push({r,hits:hn})}}
+ return{ex,near}}
+function cmpStock(r){
+ const keys=new Set(cmpEntries(r).flatMap(e=>e.keys));
+ return stock.filter(s=>s.qty>0&&/ecran/.test(nz(s.piece))&&cmpKeys(s.model).some(k=>keys.has(k)))}
+const cmpBrands=r=>String(r.brands||"").split("/").map(x=>CB[x.trim().toUpperCase()]||x.trim()).filter(Boolean).join(" · ");
+function cmpCard(r,hits,note){
+ const E=cmpEntries(r),on=new Set(hits.map(h=>h.raw)),st=cmpStock(r);
+ return `<article class="c cmc" data-id="${r.id}"><div class="cmh"><b class="cmref">${esc(r.ref)}</b><span>${esc(cmpBrands(r))}</span></div>
+  ${note?`<p class="cmok">${note}</p>`:""}
+  ${st.length?`<p class="cmst">${ic("check")} Déjà en stock à l’atelier : ${st.map(s=>esc(s.brand+" "+s.model)+" ×"+s.qty).join(", ")}</p>`:""}
+  <p class="cmw" style="margin-bottom:0">Modèles compatibles (${E.length}) :</p>
+  <div class="cmchips">${E.map(e=>`<i class="${on.has(e.raw)?"on":""}">${e.br?`<b>${esc(CB[e.br])}</b>`:""}${esc(e.body)}</i>`).join("")}</div>
+  ${can("prices")?`<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="mini" data-cm="edit">Modifier</button><button type="button" class="mini d" data-cm="del">Suppr.</button></div>`:""}</article>`}
+function cmpRender(){
+ const v=$("cmpq").value.trim(),R=$("cmpr");
+ $("cmpls").textContent="Toute la liste du fournisseur ("+CMP.length+" références)";
+ $("cmpall").innerHTML=CMP.map(r=>`<div class="cmrow" data-ref="${esc(r.ref)}"><div><b>${esc(r.ref)}</b> <small>${esc(cmpBrands(r))}${r.size?" · "+esc(r.size):""}</small></div><small>${cmpEntries(r).length} modèles</small></div>`).join("")||'<p style="color:var(--muted);margin-top:8px">Aucune référence enregistrée.</p>';
+ $("cmpadd").hidden=!can("prices");
+ if(!v){R.innerHTML='<p style="color:var(--muted);margin-top:12px">Écrivez un modèle (ex. <b>Spark 10</b>, <b>Hot 30i</b>, <b>Smart 7</b>, <b>A60</b>) ou le nom de l’écran (ex. <b>X6516</b>, <b>KG5K</b>).</p>';return}
+ const res=cmpSearch(v);
+ if(!res){R.innerHTML='<p style="color:var(--muted);margin-top:12px">Tapez au moins 2 caractères.</p>';return}
+ let h="";
+ if(res.ex.length)h+=`<p class="cmsec">Compatible : ${res.ex.length} référence${res.ex.length>1?"s":""} trouvée${res.ex.length>1?"s":""}</p>`+res.ex.map(x=>cmpCard(x.r,x.hits,ic("check")+" "+(x.hits.length?"Compatible : "+x.hits.map(e=>esc((e.br?CB[e.br]+" ":"")+e.body)).join(" ; "):"Référence du fournisseur"))).join("");
+ if(res.near.length)h+=`<p class="cmsec">${res.ex.length?"Noms proches":"Aucun nom exact, mais ces noms sont proches"} (à vérifier : ce n’est pas le même modèle)</p>`+res.near.slice(0,8).map(x=>cmpCard(x.r,x.hits,"Proche de : "+x.hits.slice(0,4).map(e=>esc((e.br?CB[e.br]+" ":"")+e.body)).join(" ; "))).join("");
+ if(!res.ex.length&&!res.near.length)h=`<div class="c" style="margin-top:12px"><b>Aucun écran de la liste fournisseur ne correspond à « ${esc(v)} ».</b><p class="cmw">Cette liste couvre seulement Tecno, Infinix et Itel. Vérifiez l’orthographe, ou cherchez avec la référence écrite au dos de l’écran ou sur la carte mère (ex. X6516, KG5K, BF7).</p></div>`;
+ R.innerHTML=h}
+async function loadCompat(){
+ try{CMP=(await api("compat_list")).rows;cmpLoaded=true;$("ae").textContent="";cmpRender();
+  if(can("stock")||can("create"))api("stock_list").then(x=>{stock=x.rows;stockMoves=x.moves;cmpRender()}).catch(()=>{})}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent="Chargement de la compatibilité impossible ("+e.message+")."}}
+$("cmpq").addEventListener("input",cmpRender);
+$("cmpall").addEventListener("click",e=>{const r=e.target.closest("[data-ref]");if(!r)return;$("cmpq").value=r.dataset.ref;cmpRender();$("cmpq").scrollIntoView({behavior:"smooth",block:"center"})});
+function openCmp(r){
+ $("cmpt").textContent=r?"Modifier la référence":"Ajouter une référence";$("cmpe").textContent="";
+ $("cmpid").value=r?r.id:"";$("cmpref").value=r?r.ref:"";$("cmpbr").value=r?r.brands:"";$("cmpcode").value=r&&r.code||"";$("cmpsize").value=r&&r.size||"";$("cmpql").value=r?r.quality:"High Copy";
+ $("cmpprice").value=r&&r.price!=null?r.price:"";$("cmppw").hidden=!can("cost");$("cmpmo").value=r?r.models:"";$("cmpd").showModal()}
+$("cmpadd").onclick=()=>openCmp(null);$("cmpcancel").onclick=()=>$("cmpd").close();
+$("cmpr").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-cm]");if(!b)return;
+ const r=CMP.find(x=>x.id===Number(b.closest("[data-id]").dataset.id));if(!r)return;
+ if(b.dataset.cm==="edit")openCmp(r);
+ else if(confirm("Supprimer la référence « "+r.ref+" » ?")){try{await api("compat_delete",{id:r.id});toast("Référence supprimée");loadCompat()}catch(x){if(x.message!=="auth"&&x.message!=="forbidden")toast("Suppression impossible ("+x.message+")")}}});
+$("cmpf").onsubmit=async e=>{e.preventDefault();$("cmpe").textContent="";
+ try{await api("compat_save",{id:$("cmpid").value||undefined,ref:$("cmpref").value,brands:$("cmpbr").value,code:$("cmpcode").value,size:$("cmpsize").value,quality:$("cmpql").value,price:$("cmpprice").value,models:$("cmpmo").value});
+  $("cmpd").close();toast("Référence enregistrée");loadCompat()}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("cmpe").textContent=x.message==="exists"?"Cette référence existe déjà.":x.message==="invalid"?"Indiquez la référence et au moins un modèle compatible.":"Enregistrement impossible ("+x.message+")."}};
+/* indice dans « Nouvelle réparation » : écran compatible pour Tecno / Infinix / Itel */
+async function compatHint(){
+ const el=$("ncmp"),m=$("nm").value.trim(),b=($("nbr").value||"").toLowerCase();
+ if(!m||!["tecno","infinix","itel"].includes(b)||!canCmp()){el.hidden=true;return}
+ if(!cmpLoaded){cmpLoading=cmpLoading||api("compat_list").then(j=>{CMP=j.rows;cmpLoaded=true}).catch(()=>{cmpLoading=null});await cmpLoading}
+ if(!cmpLoaded||m!==$("nm").value.trim()){return}
+ const res=cmpSearch(m);
+ if(!res||!res.ex.length){el.hidden=true;return}
+ const refs=res.ex.map(x=>"<b>"+esc(x.r.ref)+"</b>").join(" ou "),first=res.ex[0],others=cmpEntries(first.r).filter(e=>!first.hits.includes(e));
+ el.innerHTML="Écran compatible (liste du fournisseur) : réf. "+refs+". Même écran que "+others.slice(0,4).map(e=>esc((e.br?CB[e.br]+" ":"")+e.body)).join(", ")+(others.length>4?" et "+(others.length-4)+" autres":"")+". Vérifiez le connecteur avant de commander. Détail dans l’onglet Compat.";
+ el.hidden=false}
+$("nd").addEventListener("close",()=>{$("ncmp").hidden=true});
+/* ===== visites du site ===== */
+async function loadVisits(){
+ try{const j=await api("visits_stats");$("ae").textContent="";renderVisits(j)}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent="Impossible de charger les visites. Réessayez."}}
+function renderVisits(j){
+ const N=x=>new Intl.NumberFormat("fr-FR").format(x||0),dm=d=>d.slice(8)+"/"+d.slice(5,7);
+ const K=j.k,card=(t,o,c)=>`<div class="${c||""}"><span>${t}</span><b>${N(o.v)}</b><small>${N(o.u)} visiteur${o.u>1?"s":""} unique${o.u>1?"s":""}${o.p!=null?" · "+N(o.p)+" pages vues":""}</small></div>`;
+ $("vk").innerHTML=card("Aujourd’hui",K.today,"big")+card("Hier",K.yesterday)+card("7 derniers jours",K.d7)+card("30 derniers jours",K.d30)+card("Depuis le début",K.total);
+ $("vsince").textContent=j.since?"Le compteur a démarré le "+fmt(j.since)+".":"Aucune visite enregistrée pour l’instant. Le compteur démarre dès qu’une personne ouvre le site.";
+ const mx=Math.max(1,...j.series.map(x=>x.v));
+ $("vbars").innerHTML=j.series.map(x=>`<i class="${x.v?"":"z"}" style="height:${Math.max(2,Math.round(x.v/mx*100))}%" title="${dm(x.d)} : ${x.v} visite${x.v>1?"s":""}, ${x.u} visiteur${x.u>1?"s":""} unique${x.u>1?"s":""}"></i>`).join("");
+ const f=j.series;$("vax").innerHTML=`<span>${dm(f[0].d)}</span><span>${dm(f[14].d)}</span><span>Aujourd’hui</span>`;
+ const list=a=>a.length?a.map(x=>`<div class="vr"><span>${esc(x.name||"Direct")}</span><em>${N(x.n)}</em></div>`).join(""):`<p style="color:var(--muted);font-size:.85rem;margin-top:8px">Pas encore de données.</p>`;
+ $("vsrc").innerHTML=list(j.sources);$("vdev").innerHTML=list(j.devices);
+ $("vtab").innerHTML="<tr><th>Jour</th><th>Visites</th><th>Visiteurs</th><th>Pages vues</th></tr>"+[...f].reverse().map(x=>`<tr><td>${dm(x.d)}</td><td>${N(x.v)}</td><td>${N(x.u)}</td><td>${N(x.p)}</td></tr>`).join("");
+ $("c10").textContent=N(K.today.v)}
+$("vrf").onclick=loadVisits;
+setInterval(()=>{if(tab===10&&!$("app").hidden)loadVisits()},60000);
+/* mot de passe oublié */
+let fstep=1;
+function fgShow(on){$("lf").hidden=on;$("ff").hidden=!on;if(on){fstep=1;$("ff1").hidden=false;$("ff2").hidden=true;$("fs").textContent="Envoyer le code";$("fe").textContent="";$("fu").value=$("un").value.trim();$("fu").focus()}}
+$("fg").onclick=()=>fgShow(true);$("fb").onclick=()=>fgShow(false);
+$("ff").onsubmit=async e=>{e.preventDefault();$("fe").textContent="";$("fs").disabled=true;
+ try{
+  if(fstep===1){const u=$("fu").value.trim();if(!u||u.toLowerCase()==="admin"){$("fe").textContent=u?"Le propriétaire change son mot de passe dans Vercel (variable ADMIN_PASSWORD).":"Entrez votre identifiant.";return}
+   await api("forgot",{username:u});fstep=2;$("ff1").hidden=true;$("ff2").hidden=false;$("fs").textContent="Changer mon mot de passe";$("fc").focus()}
+  else{await api("reset",{username:$("fu").value.trim(),code:$("fc").value.trim(),new_password:$("fp").value});
+   $("un").value=$("fu").value.trim();$("fc").value="";$("fp").value="";fgShow(false);$("le").textContent="";toast("Mot de passe changé : connectez-vous")}
+ }catch(x){$("fe").textContent=MSG[x.message]||"Échec ("+x.message+")"}
+ finally{$("fs").disabled=false}};
+/* mon mot de passe (staff) */
+$("cpw").onclick=()=>{$("pwf").reset();$("poe").textContent="";$("pwd").showModal()};
+$("poc").onclick=()=>$("pwd").close();
+$("pwf").onsubmit=async e=>{e.preventDefault();$("poe").textContent="";
+ if($("po2").value!==$("po3").value){$("poe").textContent="Les deux nouveaux mots de passe sont différents.";return}
+ try{await api("change_password",{old_password:$("po1").value,new_password:$("po2").value});$("pwd").close();toast("Mot de passe changé")}
+ catch(x){$("poe").textContent=MSG[x.message]||"Échec ("+x.message+")"}};
+
+/* ===== garanties (super admin) : le code de la réparation sert à fixer début et fin ===== */
+let gwRows=[];
+const dFr=s=>s?s.split("-").reverse().join("/"):"";
+function addMonths(s,m){const [y,mo,d]=s.split("-").map(Number),t=new Date(Date.UTC(y,mo-1+m,d));if(t.getUTCDate()!==d)t.setUTCDate(0);return t.toISOString().slice(0,10)}
+function gwState(ws,we){const t=todayAbj();
+ if(t<ws)return{l:"À venir",c:"#1a52e8",b:"#e8efff"};
+ if(t<=we){const n=Math.round((new Date(we+"T00:00:00Z")-new Date(t+"T00:00:00Z"))/864e5);return{l:"Active · "+(n===0?"dernier jour":n+" j restant"+(n>1?"s":"")),c:"#0a7d3b",b:"#e6f6ec"}}
+ return{l:"Expirée",c:"#b3261e",b:"#fdeceb"}}
+const gwBadge=(ws,we)=>{const s=gwState(ws,we);return`<span style="background:${s.b};color:${s.c};font-weight:700;font-size:.8rem;padding:4px 9px;border-radius:999px;white-space:nowrap">${esc(s.l)}</span>`};
+function gwRender(){const q=($("gwq").value||"").trim().toLowerCase();
+ const a=gwRows.filter(r=>!q||[r.code,r.name,r.brand,r.model,r.piece].join(" ").toLowerCase().includes(q));
+ $("gwlist").innerHTML=a.length?a.map(r=>`<div class="co" style="grid-template-columns:1fr auto;cursor:pointer" data-gw="${esc(r.code)}"><div><b>${esc(r.code)}</b> ${esc([r.brand,r.model].filter(Boolean).join(" "))}<small>${esc(r.name||"—")} · du ${dFr(r.ws)} au ${dFr(r.we)}</small></div>${gwBadge(r.ws,r.we)}</div>`).join(""):'<p style="margin-top:8px;color:var(--muted)">'+(gwRows.length?"Aucun résultat.":"Aucune garantie enregistrée pour le moment.")+"</p>"}
+async function loadWarranties(){try{const j=await api("warranty_list");gwRows=j.rows;$("ae").textContent="";gwRender()}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent="Chargement des garanties impossible ("+e.message+")."}}
+$("gwq").oninput=gwRender;
+async function gwFind(code){$("gwe").textContent="";$("gwbox").hidden=true;
+ if(!/^PM-\d{6}$/.test(code)){$("gwe").textContent="Entrez le code complet, par exemple PM-123456.";return}
+ try{const r=(await api("warranty_get",{code})).row;
+  $("gwc").value=r.code;
+  $("gwinfo").innerHTML=`<b>${esc(r.code)}</b> · ${esc([r.brand,r.model].filter(Boolean).join(" ")||"Appareil")}<small style="display:block;color:var(--muted)">${esc(r.name||"Client sans nom")} · ${esc(r.piece||"réparation")} · état : ${esc(ST[r.status]||r.status)}</small>`+(r.ws&&r.we?`<div style="margin-top:6px">Garantie actuelle : du ${dFr(r.ws)} au ${dFr(r.we)} ${gwBadge(r.ws,r.we)}</div>`:'<div style="margin-top:6px;color:var(--muted)">Aucune garantie définie pour cette réparation.</div>');
+  $("gws").value=r.ws||todayAbj();$("gwend").value=r.we||"";$("gwclear").hidden=!(r.ws&&r.we);$("gwbox").hidden=false}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("gwe").textContent=x.message==="notfound"?"Aucune réparation avec ce code.":x.message==="code"?"Code invalide.":"Recherche impossible ("+x.message+")."}}
+$("gwf").onsubmit=e=>{e.preventDefault();gwFind($("gwc").value.trim().toUpperCase())};
+$("gwlist").addEventListener("click",e=>{const r=e.target.closest("[data-gw]");if(!r)return;$("gwc").value=r.dataset.gw;gwFind(r.dataset.gw);$("gwf").scrollIntoView({behavior:"smooth",block:"start"})});
+$("gwdur").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;const s=$("gws").value;if(!s){$("gwe").textContent="Choisissez d’abord la date de début.";return}$("gwe").textContent="";$("gwend").value=addMonths(s,Number(b.dataset.m))});
+$("gwsave").onclick=async()=>{$("gwe").textContent="";const s=$("gws").value,d=$("gwend").value;
+ if(!s||!d){$("gwe").textContent="Indiquez la date de début et la date de fin.";return}
+ if(d<s){$("gwe").textContent="La fin doit être après le début.";return}
+ $("gwsave").disabled=true;
+ try{await api("warranty_save",{code:$("gwc").value.trim().toUpperCase(),start:s,end:d});toast("Garantie enregistrée");await loadWarranties();gwFind($("gwc").value.trim().toUpperCase())}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("gwe").textContent=x.message==="order"?"La fin doit être après le début.":x.message==="toolong"?"La garantie ne peut pas dépasser 5 ans.":"Enregistrement impossible ("+x.message+")."}
+ finally{$("gwsave").disabled=false}};
+$("gwclear").onclick=async()=>{if(!confirm("Retirer la garantie de cette réparation ?"))return;
+ try{await api("warranty_save",{code:$("gwc").value.trim().toUpperCase(),clear:true});toast("Garantie retirée");$("gwbox").hidden=true;$("gwc").value="";loadWarranties()}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("gwe").textContent="Suppression impossible ("+x.message+")."}};
+
+/* ===== équipe (super admin) ===== */
+let team=[],plabels={};
+const PRE=[["Technicien",["create","update","stock","archives","compat"]],["Réceptionniste",["create","update","edit_price","archives","compat"]],["Caissier",["cash","archives"]],["Gérant",["*"]],["Aucune",[]]];
+function PERMS_ALL(){return ME&&ME.labels?ME.labels:plabels}
+function pbox(sel,idp){return Object.entries(PERMS_ALL()).map(([k,l])=>`<label class="ck"><input type="checkbox" value="${k}"${sel.includes(k)?" checked":""}> ${esc(l)}</label>`).join("")}
+function genPw(){const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",v=new Uint32Array(9);crypto.getRandomValues(v);return[...v].map(x=>a[x%a.length]).join("")}
+function presets(){return PRE.map(([n,p])=>`<button type="button" class="mini" data-pre="${p.join(",")}">${esc(n)}</button>`).join("")}
+function showNote(html){const n=$("tnote");n.innerHTML=html;n.hidden=false;n.scrollIntoView({behavior:"smooth",block:"center"})}
+function renderTeam(){
+ $("tpre").innerHTML=presets();$("tperms").innerHTML=pbox([]);
+ $("tlist").innerHTML=team.length?team.map(u=>`<article class="c${u.active?"":" off"}" data-id="${u.id}">
+  <div class="top"><b style="font-family:inherit;background:none;padding:0">${esc(u.name)}</b><small>Identifiant : <b style="font-family:ui-monospace,Consolas,monospace">${esc(u.username)}</b> · ${u.last_login?"dernière connexion le "+esc(fmt(u.last_login)):"jamais connecté"}</small></div>
+  <label>Nom<input data-t="name" value="${esc(u.name)}" maxlength="60"></label>
+  <label style="margin-top:8px">E-mail (mot de passe oublié)<input data-t="email" type="email" maxlength="120" value="${esc(u.email||"")}" placeholder="Aucun e-mail enregistré"></label>
+  <label class="ck" style="margin-top:8px"><input type="checkbox" data-t="active"${u.active?" checked":""}> Compte actif (peut se connecter)</label>
+  <p class="sec" style="margin-top:10px">Autorisations</p><div class="tpre">${presets()}</div>
+  <div class="tperms" data-t="perms">${pbox(u.perms)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" data-a="save">Enregistrer</button><button type="button" class="mini" data-a="pw">${ic("key")} Nouveau mot de passe</button><button type="button" class="mini d" data-a="del">Supprimer le compte</button></div></article>`).join(""):'<p style="margin-top:14px;color:var(--muted)">Aucun compte staff pour le moment. Créez le premier avec le formulaire ci-dessus.</p>'}
+async function loadTeam(){
+ try{const j=await api("staff_list");team=j.rows;plabels=j.labels;$("ae").textContent="";renderTeam();
+  const g=await api("staff_log");$("tlog").innerHTML=g.rows.length?g.rows.map(r=>`<div class="logr"><span><b>${esc(r.actor_name)}</b> · ${esc(r.action)}</span><small>${esc(fmt(r.created_at))}</small>${r.detail?`<small style="grid-column:1/-1">${esc(r.detail)}</small>`:""}</div>`).join(""):'<p style="margin-top:10px;color:var(--muted)">Aucune activité enregistrée.</p>'}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent=MSG[e.message]||"Chargement impossible ("+e.message+")."}}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-pre]");if(!b)return;
+ const box=b.closest("form,article"),on=b.dataset.pre.split(",");
+ box.querySelectorAll(".tperms input[type=checkbox]").forEach(i=>i.checked=on.includes("*")||on.includes(i.value))});
+$("tg").onclick=()=>{$("tp").value=genPw()};
+$("tf").onsubmit=async e=>{e.preventDefault();$("te").textContent="";
+ const perms=[...$("tperms").querySelectorAll("input:checked")].map(i=>i.value),username=$("tu").value.trim().toLowerCase(),password=$("tp").value;
+ try{await api("staff_save",{name:$("tn").value,email:$("tem").value,username,password,perms,active:true});
+  showNote(`<b>Compte créé.</b> Donnez ces informations à la personne (le mot de passe ne pourra plus être affiché ensuite) :<br>Identifiant : <span class="cred">${esc(username)}</span> · Mot de passe : <span class="cred">${esc(password)}</span><br><small>Elle pourra ensuite le changer avec le bouton « Mot de passe ».</small>`);
+  $("tf").reset();$("tperms").innerHTML=pbox([]);loadTeam()}
+ catch(x){$("te").textContent=MSG[x.message]||"Création impossible ("+x.message+")."}};
+$("tlist").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)return;
+ const art=b.closest("article"),id=Number(art.dataset.id),u=team.find(x=>x.id===id);if(!u)return;
+ try{
+  if(b.dataset.a==="save"){await api("staff_save",{id,name:art.querySelector("[data-t=name]").value,email:art.querySelector("[data-t=email]").value,active:art.querySelector("[data-t=active]").checked,perms:[...art.querySelectorAll(".tperms input:checked")].map(i=>i.value)});toast("Compte enregistré");loadTeam()}
+  else if(b.dataset.a==="pw"){if(!confirm("Créer un nouveau mot de passe pour "+u.name+" ?\nL’ancien ne fonctionnera plus."))return;
+   const password=genPw();await api("staff_password",{id,password});
+   showNote(`<b>Nouveau mot de passe pour ${esc(u.name)}</b> :<br>Identifiant : <span class="cred">${esc(u.username)}</span> · Mot de passe : <span class="cred">${esc(password)}</span>`);toast("Mot de passe réinitialisé")}
+  else if(b.dataset.a==="del"){if(!confirm("Supprimer définitivement le compte de "+u.name+" ?\n(Pour une absence temporaire, préférez décocher « Compte actif ».)"))return;
+   await api("staff_delete",{id});toast("Compte supprimé");loadTeam()}
+ }catch(x){if(x.message!=="auth"&&x.message!=="forbidden")toast("Échec ("+x.message+")")}};
+
+/* ===== bannières du site ===== */
+let bans=[];
+const LINKS=["","#prix","#reserver","#domicile","#suivi","#contact"];
+const linkName=l=>({"":"Aucun lien","#prix":"Prix des pièces","#reserver":"Demander une réparation","#domicile":"Réparation à domicile","#suivi":"Suivre ma réparation","#contact":"Contact"}[l]||l);
+const bsrc=b=>"/api/banniere?id="+b.id+"&v="+new Date(b.updated_at).getTime();
+/* réduit l'image (largeur max 1800 px) et la convertit en WebP/JPEG léger */
+function shrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const w=Math.min(1800,im.naturalWidth),h=Math.round(im.naturalHeight*w/im.naturalWidth),c=document.createElement("canvas");c.width=w;c.height=h;
+  c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+  let q=.86,d=c.toDataURL("image/webp",q);if(!d.startsWith("data:image/webp"))d=c.toDataURL("image/jpeg",q);
+  while(d.length>1500000&&q>.4){q-=.1;d=c.toDataURL(d.startsWith("data:image/webp")?"image/webp":"image/jpeg",q)}
+  d.length>1700000?ko(new Error("image")):ok(d)};
+ im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("image"))};im.src=u})}
+function bLink(){const v=$("blk").value;return v==="#autre"?$("bol").value.trim():v}
+function bReset(){$("bf").reset();$("bid").value="";$("bpv").hidden=true;$("bolw").hidden=true;$("bft").textContent="Ajouter une bannière";$("bsv").textContent="Ajouter la bannière";$("bcx").hidden=true;$("be").textContent=""}
+$("blk").onchange=()=>{$("bolw").hidden=$("blk").value!=="#autre"};
+$("bimg").onchange=async()=>{const f=$("bimg").files[0];if(!f){$("bpv").hidden=true;return}
+ try{$("bpv").src=await shrink(f);$("bpv").hidden=false;$("be").textContent=""}catch{$("be").textContent="Image illisible ou trop lourde.";$("bimg").value=""}};
+$("bcx").onclick=bReset;
+$("bf").onsubmit=async e=>{e.preventDefault();$("be").textContent="";
+ const id=$("bid").value,img=(!$("bpv").hidden&&$("bpv").src.startsWith("data:"))?$("bpv").src:"";
+ if(!id&&!img){$("be").textContent="Choisissez une image.";return}
+ if($("blk").value==="#autre"&&!/^https:\/\/\S{4,}$/.test($("bol").value.trim())){$("be").textContent="Le lien doit commencer par https://";return}
+ $("bsv").disabled=true;
+ try{await api("banner_save",{id:id||undefined,image:img||undefined,alt:$("balt").value,link:bLink(),starts:$("bst").value,ends:$("ben").value,active:$("bac").checked});
+  toast(id?"Bannière modifiée":"Bannière ajoutée");bReset();loadBanners()}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("be").textContent=x.message==="image"?"Image refusée (trop lourde ou format non géré).":"Échec ("+x.message+")"}
+ $("bsv").disabled=false};
+function renderBanners(){
+ $("bimp").hidden=bans.length>0;
+ $("blist").innerHTML=bans.length?bans.map((b,i)=>`<article class="c${b.active?"":" off"}" data-id="${b.id}"><div class="bn"><img src="${bsrc(b)}" alt="">
+  <div class="bf"><div><b>${esc(b.alt||"Sans texte")}</b><br><small style="color:var(--muted)">Mène vers : ${esc(linkName(b.link))}${b.starts?" · dès le "+esc(String(b.starts).slice(0,10)):""}${b.ends?" · jusqu’au "+esc(String(b.ends).slice(0,10)):""} · ${b.active?"active":"masquée"}</small></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini" data-b="up"${i?"":" disabled"}>↑ Monter</button><button type="button" class="mini" data-b="down"${i<bans.length-1?"":" disabled"}>↓ Descendre</button><button type="button" class="mini" data-b="tog">${b.active?"Masquer":"Activer"}</button><button type="button" class="mini" data-b="edit">Modifier</button><button type="button" class="mini d" data-b="del">Supprimer</button></div></div></div></article>`).join(""):""}
+async function loadBanners(){
+ try{bans=(await api("banner_list")).rows;$("ae").textContent="";renderBanners()}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent="Chargement impossible ("+e.message+")."}}
+$("blist").onclick=async e=>{const t=e.target.closest("button[data-b]");if(!t)return;
+ const art=t.closest("article"),id=Number(art.dataset.id),i=bans.findIndex(x=>x.id===id),b=bans[i];if(!b)return;
+ try{
+  if(t.dataset.b==="up"||t.dataset.b==="down"){const ids=bans.map(x=>x.id),j=t.dataset.b==="up"?i-1:i+1;[ids[i],ids[j]]=[ids[j],ids[i]];await api("banner_order",{ids});loadBanners()}
+  else if(t.dataset.b==="tog"){await api("banner_save",{id,alt:b.alt,link:b.link,starts:b.starts?String(b.starts).slice(0,10):"",ends:b.ends?String(b.ends).slice(0,10):"",active:!b.active});toast(b.active?"Bannière masquée":"Bannière activée");loadBanners()}
+  else if(t.dataset.b==="del"){if(!confirm("Supprimer cette bannière définitivement ?"))return;await api("banner_delete",{id});toast("Bannière supprimée");loadBanners()}
+  else if(t.dataset.b==="edit"){bReset();$("bid").value=id;$("balt").value=b.alt;const k=LINKS.includes(b.link)?b.link:"#autre";$("blk").value=k;$("bolw").hidden=k!=="#autre";if(k==="#autre")$("bol").value=b.link;
+   $("bst").value=b.starts?String(b.starts).slice(0,10):"";$("ben").value=b.ends?String(b.ends).slice(0,10):"";$("bac").checked=b.active;
+   $("bft").textContent="Modifier la bannière";$("bsv").textContent="Enregistrer les changements";$("bcx").hidden=false;$("bpv").src=bsrc(b);$("bpv").hidden=false;$("bpv").dataset.cur="1";
+   $("bf").scrollIntoView({behavior:"smooth",block:"start"})}
+ }catch(x){if(x.message!=="auth"&&x.message!=="forbidden")toast("Échec ("+x.message+")")}};
+/* importer les 3 bannières d'origine */
+$("bim").onclick=async()=>{$("bim").disabled=true;
+ const L=[["/banniere-1.webp","Giga promo PM Services : -20 % sur toutes nos réparations","#prix"],["/banniere-2.webp","Batterie endommagée ? Nous la remplaçons rapidement","#reserver"],["/banniere-3.webp","iPhone qui redémarre en boucle ? Nous le réparons rapidement","#reserver"]];
+ try{for(const [u,alt,link] of L){const blob=await (await fetch(u)).blob();const img=await shrink(blob);await api("banner_save",{image:img,alt,link,active:true})}
+  toast("Bannières importées");loadBanners()}
+ catch(x){toast("Import impossible ("+x.message+")")}
+ $("bim").disabled=false};
+
+/* ===== réglages du site : promo, annonce, horaires… ===== */
+const PROMO_PIECES=["Écran","Vitre arrière","Coque complète","Batterie","Connecteur de charge","Caméra","Haut-parleur"];
+let SET=null;
+$("ppc").innerHTML=`<label class="ck"><input type="checkbox" value="*"> Toutes les pièces</label>`+PROMO_PIECES.map(p=>`<label class="ck"><input type="checkbox" value="${esc(p)}"> ${esc(p)}</label>`).join("");
+const pcs=()=>[...document.querySelectorAll("#ppc input")];
+function promoNote(){
+ const on=$("pa").checked,pct=Number($("pp8").value)||0,st=$("pst").value,en=$("pen").value,t=new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Abidjan"});
+ let m;
+ if(!on)m="La promotion est arrêtée : les prix du site sont les prix normaux.";
+ else if(!pcs().some(i=>i.checked))m="Cochez au moins une pièce pour que la promotion s’applique.";
+ else if(st&&st>t)m="La promotion démarrera automatiquement le "+st.split("-").reverse().join("/")+".";
+ else if(en&&en<t)m="La date de fin est passée : la promotion n’est plus visible sur le site.";
+ else m="Promotion visible sur le site : -"+pct+" %"+(en?", jusqu’au "+en.split("-").reverse().join("/")+" inclus, puis elle s’arrête toute seule":", jusqu’à ce que vous la désactiviez")+".";
+ $("pnote").textContent=m}
+function fillSettings(s){
+ SET=s;const p=s.promo;
+ $("pa").checked=p.active;$("pp8").value=p.pct;$("ps").value=String(p.step);$("pst").value=p.starts;$("pen").value=p.ends;$("ptx").value=p.text;
+ pcs().forEach(i=>i.checked=p.pieces.includes(i.value));
+ $("aa").checked=s.announce.active;$("atx").value=s.announce.text;$("alk").value=s.announce.link;
+ $("ho").value=s.hours_open;$("hc").value=s.hours_close;$("wa8").value=s.whatsapp;$("fee").value=s.delivery_fee;$("so").value=s.screen_offer;$("fbk8").value=s.facebook;
+ promoNote()}
+async function loadSettings(){
+ try{fillSettings((await api("settings_get")).s);$("ae").textContent=""}
+ catch(e){if(e.message!=="auth"&&e.message!=="forbidden")$("ae").textContent="Chargement des réglages impossible ("+e.message+")."}}
+["pa","pp8","ps","pst","pen"].forEach(id=>$(id).addEventListener("input",promoNote));
+$("ppc").addEventListener("change",e=>{
+ const all=pcs()[0];
+ if(e.target===all&&all.checked)pcs().slice(1).forEach(i=>i.checked=false);
+ else if(e.target!==all&&e.target.checked)all.checked=false;
+ promoNote()});
+$("sf8").onsubmit=async e=>{e.preventDefault();$("se8").textContent="";
+ const st=$("pst").value,en=$("pen").value;
+ if(st&&en&&en<st){$("se8").textContent="La date de fin doit être après la date de début.";return}
+ const pct=Number($("pp8").value);
+ if($("pa").checked&&!(pct>=1&&pct<=90)){$("se8").textContent="La réduction doit être entre 1 et 90 %.";return}
+ if($("aa").checked&&!$("atx").value.trim()){$("se8").textContent="Écrivez le texte de l’annonce, ou décochez-la.";return}
+ $("sv8").disabled=true;
+ try{const j=await api("settings_save",{s:{
+   promo:{active:$("pa").checked,pct,step:Number($("ps").value),pieces:pcs().filter(i=>i.checked).map(i=>i.value),starts:st,ends:en,text:$("ptx").value},
+   announce:{active:$("aa").checked,text:$("atx").value,link:$("alk").value},
+   hours_open:$("ho").value,hours_close:$("hc").value,whatsapp:$("wa8").value,delivery_fee:$("fee").value,screen_offer:$("so").value,facebook:$("fbk8").value}});
+  fillSettings(j.s);toast("Réglages enregistrés : le site est à jour")}
+ catch(x){if(x.message!=="auth"&&x.message!=="forbidden")$("se8").textContent="Échec de l’enregistrement ("+x.message+")."}
+ $("sv8").disabled=false};
+
+/* session déjà ouverte ? */
+api("me").then(j=>{ME=j.me;applyPerms();show(true);return load()}).catch(()=>{});
+</script>
+</body>
+</html>
