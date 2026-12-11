@@ -22,6 +22,7 @@ module.exports = async (req, res) => {
     const q = await db();
     const s = await getSettings(q);
     const p = promoLive(s.promo) ? s.promo : null;
+    // IMPORTANT : ne jamais ajouter min_price ici (prix minimum négociable = interne à l’atelier)
     const rows = await q`select id, piece, brand, label, quality, price, models from prices order by piece, brand, id`;
     res.setHeader("Cache-Control", "public, s-maxage=20, stale-while-revalidate=60");
     return res.status(200).json({

@@ -1,5 +1,5 @@
 {
-  "cleanUrls": true,
+  "cleanUrls": false,
   "crons": [
     {
       "path": "/api/rapport",
@@ -79,6 +79,12 @@
       ],
       "destination": "https://pmservices.space/$1",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
     }
   ]
 }

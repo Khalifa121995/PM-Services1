@@ -58,7 +58,7 @@ dialog::backdrop{background:rgb(6 24 63/50%)}
 .tab{flex:1;min-height:44px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:700;cursor:pointer;color:var(--navy)}
 .tab[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .pg{margin-top:18px;color:var(--navy);font-size:1.05rem}
-.pr{display:grid;grid-template-columns:1fr 130px auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}
+.pr{display:grid;grid-template-columns:1fr 120px 120px auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}
 .pr small{color:var(--muted);display:block}
 .pr input{min-height:40px}
 .pr .acts{display:flex;gap:6px}
@@ -68,7 +68,7 @@ dialog::backdrop{background:rgb(6 24 63/50%)}
 @media(max-width:600px){.row{grid-template-columns:1fr}.top select{width:100%;margin-left:0}}
 .pcs{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:8px}.pcs legend{font-size:.85rem;font-weight:700;color:var(--navy);padding:0 4px}
 .ck{display:flex;gap:8px;align-items:center}.ck input{width:auto;min-height:0;margin:0;accent-color:var(--navy)}
-.pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.hint{grid-column:1/-1;color:var(--muted);font-weight:400}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.hint{grid-column:1/-1;color:var(--muted);font-weight:400}.hint.below{color:#b3261e;font-weight:600}
 #ntot{background:var(--mist);border-radius:10px;padding:8px 10px}
 
 /* ===== v2 : design ===== */
@@ -412,7 +412,8 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
   <label>Marque<input id="pbr" list="brs" placeholder="Apple, Samsung…" required></label>
   <label>Modèle(s)<input id="plb" placeholder="Ex. iPhone 13 / 13 MINI" required></label>
   <label>Qualité (facultatif)<input id="pql" placeholder="Standard, Original, 2e qualité…"></label>
-  <label>Prix (F)<input id="ppr" type="number" min="0" step="500" inputmode="numeric" required></label>
+  <label>Prix client (F) <small style="font-weight:400">affiché sur le site</small><input id="ppr" type="number" min="0" step="500" inputmode="numeric" required></label>
+  <label>Prix minimum négociable (F) <small style="font-weight:400">interne : jamais visible par le client</small><input id="pmin" type="number" min="0" step="500" inputmode="numeric" placeholder="Ex. 15000 (vide = pas de limite)"></label>
   <label>Modèles d’une catégorie (facultatif, séparés par des virgules)<textarea id="pmo" placeholder="Ex. Samsung A12, Redmi 9A, Tecno Hot 12i"></textarea></label>
   <datalist id="pcs"></datalist><datalist id="brs"></datalist>
   <p class="err" id="pe" role="alert"></p>
@@ -581,8 +582,9 @@ function sug(piece){const m=$("nm").value.trim().toLowerCase();if(!m)return null
 function autoFill(){let s=0,c=0;
  document.querySelectorAll("#nd .it").forEach(el=>{const on=el.querySelector(".ck input").checked;el.querySelector(".pp").hidden=!on;if(!on)return;
   const sale=el.querySelector("[data-k=sale]"),h=el.querySelector(".hint");
-  if(h){const r=el.dataset.p==="Autre"?null:sug(el.dataset.p);h.textContent=r?"Prix en base : "+F(r.price)+" F ("+r.label+")":"";
-   if(r&&(sale.value===""||sale.dataset.auto)){sale.value=r.price;sale.dataset.auto="1"}}
+  if(h){const r=el.dataset.p==="Autre"?null:sug(el.dataset.p);h.textContent=r?"Prix en base : "+F(r.price)+" F ("+r.label+")"+(r.min_price!=null?" · Minimum négociable : "+F(r.min_price)+" F":""):"";
+   if(r&&(sale.value===""||sale.dataset.auto)){sale.value=r.price;sale.dataset.auto="1"}
+   const low=!!r&&r.min_price!=null&&sale.value!==""&&+sale.value<r.min_price;h.classList.toggle("below",low);if(low)h.textContent+=" — ⚠ sous le minimum";}
   s+=+sale.value||0;c+=+el.querySelector("[data-k=cost]").value||0});
  $("ntot").innerHTML=`Total client : <b>${F(s)} F</b> ${can("cost")?`· Achat : ${F(c)} F · Marge : <b>${F(s-c)} F</b>`:""}`;hint();stockUi()}
 const STRIP=/^(?:(?:galaxy|samsung|tecno|infinix|itel|xiaomi|huawei|oppo|vivo|realme|honor|apple|google)\s+)+/;
@@ -607,6 +609,8 @@ $("nf").onsubmit=async e=>{e.preventDefault();
  if(dup&&!confirm("Un dossier en cours existe déjà pour ce numéro et ce modèle ("+dup.code+").\nCréer quand même une nouvelle réparation ?"))return;
  const sale=items.reduce((a,i)=>a+(+i.sale||0),0),cost=items.reduce((a,i)=>a+(+i.cost||0),0);
  if(items.length&&cost>sale&&!confirm("Attention : l’achat ("+F(cost)+" F) dépasse la vente ("+F(sale)+" F). Vous perdez "+F(cost-sale)+" F.\nEnregistrer quand même ?"))return;
+ const lows=[...document.querySelectorAll("#nd .it")].filter(el=>el.querySelector(".ck input").checked&&el.dataset.p!=="Autre").map(el=>{const r=sug(el.dataset.p),v=el.querySelector("[data-k=sale]").value;return r&&r.min_price!=null&&v!==""&&+v<r.min_price?el.dataset.p+" : "+F(+v)+" F (minimum "+F(r.min_price)+" F)":null}).filter(Boolean);
+ if(lows.length&&!confirm("Prix sous le minimum négociable :\n"+lows.join("\n")+"\nEnregistrer quand même ?"))return;
  try{const j=await api("create",{name:$("nn").value,phone,email:$("nem").value,brand,model,items,issue:$("ni").value,use_stock:useStockIds()});
   $("nd").close();const ad=j.added||[];if((j.stock_used||[]).length)api("stock_list").then(x=>{stock=x.rows;stockMoves=x.moves}).catch(()=>{});toast("Dossier créé : "+j.code+((j.stock_used||[]).length?" · pièce retirée du stock":"")+(ad.length?" · ajouté à la base des prix ("+ad.join(", ")+")":""));if(ad.length)api("price_list").then(x=>{prices=x.rows}).catch(()=>{});filter="actives";setTab(1);load()}
  catch(x){$("ne").textContent=x.message==="invalid"?"Téléphone et modèle obligatoires.":"Création impossible ("+x.message+")."}};
@@ -764,14 +768,15 @@ function renderPrices(){
   if(g!==last){out+=`<h3 class="pg">${esc(g)}</h3>`;last=g}
   out+=`<div class="pr" data-id="${r.id}"><div><b>${esc(r.label)}</b>${r.quality?" – "+esc(r.quality):""}${r.models?`<small>${esc(r.models)}</small>`:""}</div>
    <label style="font-size:.78rem">Prix (F)<input type="number" min="0" step="500" inputmode="numeric" data-p="price" value="${r.price}"></label>
+   <label style="font-size:.78rem">Minimum (F)<input type="number" min="0" step="500" inputmode="numeric" data-p="min_price" placeholder="—" value="${r.min_price??""}"></label>
    <div class="acts"><button type="button" class="mini" data-a="edit">Modifier</button><button type="button" class="mini d" data-a="del">Suppr.</button></div></div>`}
  $("plist").innerHTML=out||'<p style="margin-top:20px;color:var(--muted)">Aucun prix.</p>'}
 $("pq").oninput=renderPrices;
 $("plist").addEventListener("change",async e=>{
- const t=e.target;if(t.dataset.p!=="price")return;
+ const t=e.target,fld=t.dataset.p;if(fld!=="price"&&fld!=="min_price")return;
  const r=prices.find(x=>x.id===Number(t.closest(".pr").dataset.id));if(!r)return;
- try{const j=await api("price_save",Object.assign({},r,{price:t.value}));Object.assign(r,j.row);toast("Prix mis à jour : "+F(j.row.price)+" F")}
- catch(x){if(x.message!=="auth"){toast("Échec de l’enregistrement");loadPrices()}}});
+ try{const j=await api("price_save",Object.assign({},r,{[fld]:t.value}));Object.assign(r,j.row);toast(fld==="price"?"Prix mis à jour : "+F(j.row.price)+" F":j.row.min_price==null?"Minimum retiré (pas de limite)":"Minimum mis à jour : "+F(j.row.min_price)+" F")}
+ catch(x){if(x.message!=="auth"){toast(x.message==="min_too_high"?"Le minimum ne peut pas dépasser le prix client":"Échec de l’enregistrement");loadPrices()}}});
 $("plist").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-a]");if(!b)return;
  const r=prices.find(x=>x.id===Number(b.closest(".pr").dataset.id));if(!r)return;
@@ -780,12 +785,12 @@ $("plist").addEventListener("click",async e=>{
 function openPrice(r){
  $("pdt").textContent=r?"Modifier le prix":"Ajouter un prix";$("pe").textContent="";
  $("pid").value=r?r.id:"";$("ppc").value=r?r.piece:"Écran";$("pbr").value=r?r.brand:"";$("plb").value=r?r.label:"";
- $("pql").value=r&&r.quality||"";$("ppr").value=r?r.price:"";$("pmo").value=r&&r.models||"";$("pd").showModal()}
+ $("pql").value=r&&r.quality||"";$("ppr").value=r?r.price:"";$("pmin").value=r&&r.min_price!=null?r.min_price:"";$("pmo").value=r&&r.models||"";$("pd").showModal()}
 $("pa").onclick=()=>openPrice(null);$("pc").onclick=()=>$("pd").close();
 $("pf").onsubmit=async e=>{e.preventDefault();
- try{await api("price_save",{id:$("pid").value,piece:$("ppc").value,brand:$("pbr").value,label:$("plb").value,quality:$("pql").value,price:$("ppr").value,models:$("pmo").value});
+ try{await api("price_save",{id:$("pid").value,piece:$("ppc").value,brand:$("pbr").value,label:$("plb").value,quality:$("pql").value,price:$("ppr").value,min_price:$("pmin").value,models:$("pmo").value});
   $("pd").close();toast("Prix enregistré");loadPrices()}
- catch(x){$("pe").textContent=x.message==="exists"?"Ce prix existe déjà (même pièce, marque, modèle et qualité).":x.message==="invalid"?"Remplissez pièce, marque, modèle et prix.":"Enregistrement impossible ("+x.message+")."}};
+ catch(x){$("pe").textContent=x.message==="exists"?"Ce prix existe déjà (même pièce, marque, modèle et qualité).":x.message==="invalid"?"Remplissez pièce, marque, modèle et prix.":x.message==="min_too_high"?"Le minimum négociable ne peut pas dépasser le prix client.":"Enregistrement impossible ("+x.message+")."}};
 
 /* ===== assistant ===== */
 const KB=[
@@ -795,7 +800,7 @@ const KB=[
  {q:"Où va une réparation livrée ?",k:"livree livre archive archives terminee finie ranger encombre disparait",a:"Quand vous choisissez <b>Livrée</b>, le dossier est <b>archivé</b> : il quitte la liste de l’atelier et va dans l’onglet <b>Archives</b>. Vous y retrouvez tout par recherche (code, nom, téléphone, modèle) ou par période. Une réparation <b>annulée</b> est archivée aussi."},
  {q:"Rouvrir un dossier archivé",k:"rouvrir restaurer remettre retour archive erreur annuler livraison",a:"Allez dans <b>Archives</b>, retrouvez le dossier, puis changez son état (par exemple <b>Prête à récupérer</b> ou <b>En réparation</b>). Il revient aussitôt dans l’atelier."},
  {q:"Le code PM-xxxxxx",k:"code pm suivi client reçu numero suivre",a:"Chaque réparation a un code <b>PM-xxxxxx</b>. Le client le saisit avec son numéro de téléphone sur le site (rubrique suivi) pour voir l’état de son téléphone. Ouvrez <b>Détails</b> sur la carte pour le copier."},
- {q:"Les prix",k:"prix tarif modifier ajouter liste ecran vitre coque catalogue",a:"Onglet <b>Prix</b> : modifiez un prix directement dans sa case (il s’enregistre seul), ou <b>+ Ajouter un prix</b> pour un nouveau modèle. Ces prix servent à proposer automatiquement le total dans « Nouvelle réparation » et s’affichent sur le site."},
+ {q:"Les prix",k:"prix tarif modifier ajouter liste ecran vitre coque catalogue",a:"Le <b>minimum</b> est le prix le plus bas que vous acceptez en négociation : il n’est jamais visible par le client. Onglet <b>Prix</b> : modifiez un prix directement dans sa case (il s’enregistre seul), ou <b>+ Ajouter un prix</b> pour un nouveau modèle. Ces prix servent à proposer automatiquement le total dans « Nouvelle réparation » et s’affichent sur le site."},
  {q:"Prix d’achat et marge",k:"achat marge benefice gagne profit cout grossiste",a:"<b>Vente</b> = ce que paie le client. <b>Achat</b> = ce que vous avez payé au grossiste. <b>Marge = vente − achat</b>. Vous pouvez corriger ces montants dans la carte du dossier. L’application vous prévient si l’achat dépasse la vente."},
  {q:"La caisse",k:"caisse sortie argent solde depense journee mois",a:"Onglet <b>Caisse</b> : vous voyez les ventes, achats, marge et <b>solde</b> du jour et du mois (solde = ventes − achats − sorties). Les <b>sorties de caisse</b> (transport, repas, pièces…) sont réservées : seul l’admin peut les enregistrer ou autoriser un membre de l’équipe à le faire (autorisation « Faire des sorties de caisse » dans Équipe)."},
  {q:"La garantie",k:"garantie expiration date code reparation debut fin",a:"Onglet <b>Garanties</b> (admin seulement) : entrez le <b>code de la réparation</b> (PM-123456), choisissez la date de début puis la durée (1, 3, 6 ou 12 mois) ou la date de fin, et enregistrez. Le client voit sa garantie sur le site avec son code et son numéro."},

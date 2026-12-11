@@ -417,15 +417,24 @@ module.exports = async (req, res) => {
       if (!p.piece || !p.brand || !p.label || !Number.isFinite(p.price) || p.price < 0) {
         return res.status(400).json({ ok: false, error: "invalid" });
       }
+      // prix minimum négociable (facultatif, interne) : vide = pas de limite
+      const rawMin = b.min_price;
+      p.min_price = rawMin === undefined || rawMin === null || String(rawMin).trim() === "" ? null : Math.round(Number(rawMin));
+      if (p.min_price !== null && (!Number.isFinite(p.min_price) || p.min_price < 0)) {
+        return res.status(400).json({ ok: false, error: "invalid" });
+      }
+      if (p.min_price !== null && p.min_price > p.price) {
+        return res.status(400).json({ ok: false, error: "min_too_high" });
+      }
       try {
         const id = Number(b.id);
         const rows = id
           ? await q`update prices set piece = ${p.piece}, brand = ${p.brand}, label = ${p.label}, quality = ${p.quality},
-              price = ${p.price}, models = ${p.models}, updated_at = now() where id = ${id} returning *`
-          : await q`insert into prices (piece, brand, label, quality, price, models)
-              values (${p.piece}, ${p.brand}, ${p.label}, ${p.quality}, ${p.price}, ${p.models}) returning *`;
+              price = ${p.price}, min_price = ${p.min_price}, models = ${p.models}, updated_at = now() where id = ${id} returning *`
+          : await q`insert into prices (piece, brand, label, quality, price, min_price, models)
+              values (${p.piece}, ${p.brand}, ${p.label}, ${p.quality}, ${p.price}, ${p.min_price}, ${p.models}) returning *`;
         if (!rows[0]) return res.status(404).json({ ok: false, error: "notfound" });
-        await logAct("Prix enregistré", `${p.piece} ${p.label} : ${p.price} F`);
+        await logAct("Prix enregistré", `${p.piece} ${p.label} : ${p.price} F` + (p.min_price !== null ? ` (minimum ${p.min_price} F)` : ""));
         return res.status(200).json({ ok: true, row: rows[0] });
       } catch (e) {
         if (e && e.code === "23505") return res.status(409).json({ ok: false, error: "exists" });

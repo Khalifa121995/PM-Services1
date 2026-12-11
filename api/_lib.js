@@ -59,6 +59,8 @@ async function db() {
         updated_at timestamptz not null default now()
       )`;
       await q`create unique index if not exists prices_u on prices (piece, brand, label, (coalesce(quality, '')))`;
+      // prix minimum négociable : interne, jamais renvoyé par /api/prix
+      await q`alter table prices add column if not exists min_price integer`;
       await q`create table if not exists stock (
         id serial primary key,
         piece text not null, brand text not null, model text not null,
