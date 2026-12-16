@@ -317,19 +317,26 @@ module.exports = async (req, res) => {
       const code = await createRepair(d);
       let added = [];
       try { added = await autoPrices(q, d.brand, d.model, items); } catch (e) { console.error("auto prix", e && e.message); }
+      /* stock : chaque pièce réparée et disponible est retirée automatiquement (sauf si décochée) */
       const used = [];
+      let stockError = false;
       try {
-        const ids = [...new Set((Array.isArray(b.use_stock) ? b.use_stock : []).map(Number).filter(Number.isInteger))].slice(0, 10);
-        for (const sid of ids) {
-          const r = (await q`update stock set qty = qty - 1, updated_at = now() where id = ${sid} and qty > 0 returning *`)[0];
-          if (r) {
-            await q`insert into stock_moves (stock_id, delta, label, note) values (${r.id}, -1, ${r.piece + " " + r.brand + " " + r.model}, ${"Réparation " + code})`;
-            used.push({ id: r.id, qty: r.qty });
-          }
+        const skip = new Set((Array.isArray(b.skip_stock) ? b.skip_stock : []).map(nk));
+        const bare = (x) => x.replace(/^iphone/, "");
+        const model = bare(nk(d.model));
+        const stock = await q`select * from stock where qty > 0 and lower(brand) = lower(${d.brand}) order by id`;
+        for (const it of items) {
+          if (skip.has(nk(it.piece))) continue;
+          const found = stock.find((s) => nk(s.piece) === nk(it.piece) && modelKeys({ label: s.model }).map(bare).includes(model));
+          if (!found) continue;
+          const r = (await q`update stock set qty = qty - 1, updated_at = now() where id = ${found.id} and qty > 0 returning *`)[0];
+          if (!r) continue;
+          used.push({ id: r.id, qty: r.qty, piece: r.piece });
+          await q`insert into stock_moves (stock_id, delta, label, note) values (${r.id}, -1, ${r.piece + " " + r.brand + " " + r.model}, ${"Réparation " + code})`;
         }
-      } catch (e) { console.error("stock use", e && e.message); }
+      } catch (e) { stockError = true; console.error("stock use", e && e.message); }
       await logAct("Nouvelle réparation", `${code} · ${d.brand} ${d.model}`.slice(0, 200));
-      return res.status(200).json({ ok: true, code, added, stock_used: used });
+      return res.status(200).json({ ok: true, code, added, stock_used: used, stock_error: stockError });
     }
     if (b.action === "delete") {
       const id = Number(b.id);
