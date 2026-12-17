@@ -5,6 +5,12 @@ const COMPAT = require("./_compat_seed");
 
 /* garantie automatique à la remise du téléphone : pièce originale 7 jours, copie 3 jours */
 const WARRANTY_DAYS = { original: 7, copie: 3 };
+const QC_ITEMS = {
+  power: "Allume et démarre normalement", screen: "Affichage net (pas de tache ni de ligne)", touch: "Tactile réactif sur tout l’écran",
+  charge: "Charge correctement", cam: "Caméras avant et arrière", audio: "Haut-parleur, écouteur et micro",
+  btn: "Boutons (volume, power)", net: "Réseau, Wi-Fi et Bluetooth", bio: "Face ID / empreinte",
+  sens: "Capteur de proximité et rotation auto", part: "Pièce posée conforme à la qualité annoncée", clean: "Téléphone nettoyé, aucune nouvelle rayure",
+};
 const QUALITIES = { original: "Originale", copie: "Copie" };
 const addDays = (day, n) => new Date(new Date(day + "T00:00:00Z").getTime() + n * 86400000).toISOString().slice(0, 10);
 
@@ -49,6 +55,7 @@ async function db() {
       await q`alter table repairs add column if not exists warranty_start date`;
       await q`alter table repairs add column if not exists warranty_end date`;
       await q`alter table repairs add column if not exists part_quality text`;
+      await q`alter table repairs add column if not exists qc text`;
       // anciens dossiers : à domicile => commandé en ligne ; avec détail des pièces => saisi à l'atelier
       await q`update repairs set source = 'en_ligne' where source is null and kind = 'domicile'`;
       await q`update repairs set source = 'atelier' where source is null and items is not null`;
@@ -363,4 +370,4 @@ async function sendMail({ to, subject, html, text }) {
   }
 }
 
-module.exports = { WARRANTY_DAYS, QUALITIES, addDays, loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };
+module.exports = { QC_ITEMS, WARRANTY_DAYS, QUALITIES, addDays, loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };

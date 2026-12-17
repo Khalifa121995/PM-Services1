@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { WARRANTY_DAYS, QUALITIES, addDays, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, todayAbj, loginLocked, loginFailed, loginOk } = require("./_lib");
+const { QC_ITEMS, WARRANTY_DAYS, QUALITIES, addDays, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, todayAbj, loginLocked, loginFailed, loginOk } = require("./_lib");
 const { sendReport, sendMonthReport, periodData } = require("./_rapport");
 
 const one = (s, n = 200) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
@@ -316,6 +316,25 @@ module.exports = async (req, res) => {
       const alert = changes.length ? await alertOwner("Réparation modifiée", changes, row, me) : "none";
       if (changes.length) await logAct("Réparation modifiée", `${row.code} : ${changes.join(" ; ")}`.slice(0, 400));
       return res.status(200).json({ ok: true, row: clean(row), mail, alert, warranty });
+    }
+    /* ---- contrôle qualité avant remise : chaque point est OK, sans objet (na) ou en échec (ko) ---- */
+    if (b.action === "qc_save") {
+      if (!can("update")) return deny();
+      const id = Number(b.id);
+      const cur = (await q`select id, code, status from repairs where id = ${id}`)[0];
+      if (!cur) return res.status(404).json({ ok: false, error: "notfound" });
+      const checks = {};
+      for (const k of Object.keys(QC_ITEMS)) {
+        const v = b.checks && b.checks[k];
+        checks[k] = v === "ok" || v === "na" || v === "ko" ? v : "";
+      }
+      const note = one(b.note, 300);
+      const done = Object.values(checks).every((v) => v === "ok" || v === "na");
+      const ko = Object.keys(checks).filter((k) => checks[k] === "ko");
+      const qc = JSON.stringify({ checks, note, by: me.name || "Admin", at: new Date().toISOString(), done });
+      const row = (await q`update repairs set qc = ${qc}, updated_at = now() where id = ${id} returning *`)[0];
+      await logAct("Contrôle qualité", `${cur.code} · ${done ? "validé" : ko.length ? "ÉCHEC : " + ko.map((k) => QC_ITEMS[k]).join(", ") : "incomplet"}`.slice(0, 400));
+      return res.status(200).json({ ok: true, row: clean(row), done });
     }
     if (b.action === "create") {
       const email = one(b.email, 120);

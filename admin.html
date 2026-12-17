@@ -50,6 +50,17 @@ details{margin-top:6px;color:var(--muted)}
 summary{cursor:pointer;color:var(--navy);font-weight:700}
 details p{margin-top:4px;color:var(--ink)}
 dialog{border:0;border-radius:16px;padding:20px;width:min(480px,94vw)}
+#qd .qi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+#qd .qi>span{flex:1;font-weight:600;font-size:.95rem}
+#qd .qr{display:flex;gap:4px}
+#qd .qr label{margin:0;position:relative}
+#qd .qr input{position:absolute;opacity:0}
+#qd .qr b{display:inline-block;min-width:44px;text-align:center;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:.82rem;cursor:pointer;background:#fff}
+#qd .qr input:checked+b.ok{background:#0a6b3a;color:#fff;border-color:#0a6b3a}
+#qd .qr input:checked+b.na{background:#5b6b86;color:#fff;border-color:#5b6b86}
+#qd .qr input:checked+b.ko{background:#b00020;color:#fff;border-color:#b00020}
+#qd .qr input:focus-visible+b{outline:3px solid var(--blue)}
+.qcb{display:inline-block;margin-top:6px;font-size:.85rem;font-weight:700}
 dialog::backdrop{background:rgb(6 24 63/50%)}
 .g{display:grid;gap:10px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -421,6 +432,16 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
  </form>
 </dialog>
 
+<dialog id="qd">
+ <form class="g" id="qf" novalidate>
+  <h2 style="color:var(--navy)">Contrôle qualité</h2>
+  <p id="qh" style="color:var(--muted)"></p>
+  <div id="ql"></div>
+  <label style="margin-top:10px">Remarque (facultatif)<textarea id="qn" maxlength="300"></textarea></label>
+  <p class="err" id="qe" role="alert"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" style="flex:1">Enregistrer le contrôle</button><button class="mini" type="button" id="qall">Tout OK</button><button class="btn o" type="button" id="qc">Fermer</button></div>
+ </form>
+</dialog>
 <dialog id="nd">
  <form class="g" id="nf" novalidate>
   <h2 style="color:var(--navy)">Nouvelle réparation</h2>
@@ -507,6 +528,12 @@ function renderArch(){
  const v=visibleArch(),tot=v.filter(r=>r.status==="livre").reduce((s,r)=>s+(r.price||0),0);
  $("asum").textContent=v.length?v.length+" dossier(s) · "+F(tot)+" F encaissés sur les réparations livrées":"";
  $("alist").innerHTML=v.length?v.slice(0,150).map(card).join("")+(v.length>150?'<p style="margin-top:10px;color:var(--muted)">150 premiers résultats affichés : affinez la recherche.</p>':""):'<p style="margin-top:20px;color:var(--muted)">Aucun dossier archivé pour cette recherche.</p>'}
+const QCI={power:"Allume et démarre normalement",screen:"Affichage net (pas de tache ni de ligne)",touch:"Tactile réactif sur tout l’écran",charge:"Charge correctement",cam:"Caméras avant et arrière",audio:"Haut-parleur, écouteur et micro",btn:"Boutons (volume, power)",net:"Réseau, Wi-Fi et Bluetooth",bio:"Face ID / empreinte",sens:"Capteur de proximité et rotation auto",part:"Pièce posée conforme à la qualité annoncée",clean:"Téléphone nettoyé, aucune nouvelle rayure"};
+const qcOf=r=>{try{return JSON.parse(r.qc||"null")}catch{return null}};
+function qcTxt(r){const q=qcOf(r);
+ if(!q)return '<span class="qcb" style="color:#b26a00">Contrôle à faire avant la remise</span>';
+ const ko=Object.keys(QCI).filter(k=>q.checks[k]==="ko").length,miss=Object.keys(QCI).filter(k=>!q.checks[k]).length;
+ return q.done?`<span class="qcb" style="color:#0a6b3a">✓ Contrôle validé par ${esc(q.by)} le ${esc(fmt(q.at))}</span>`:ko?`<span class="qcb" style="color:#b00020">✖ ${ko} point(s) en échec : à reprendre</span>`:`<span class="qcb" style="color:#b26a00">Contrôle incomplet (${miss} point(s) non vérifié(s))</span>`}
 function warrTxt(r){
  if(r.ws&&r.we){const t=new Date().toISOString().slice(0,10),st=t<r.ws?"à venir":t<=r.we?"active":"expirée";return `<small style="font-weight:700;color:${st==="expirée"?"#b00020":"#0a6b3a"}">Garantie ${st} : du ${r.ws.split("-").reverse().join("/")} au ${r.we.split("-").reverse().join("/")}</small>`}
  return r.status==="livre"?'<small style="font-weight:700;color:#b00020">Aucune garantie enregistrée</small>':'<small style="font-weight:400">La garantie démarre à la livraison</small>'}
@@ -531,6 +558,7 @@ function card(r){
  <div class="row"><label>Prix client (F)<input type="number" min="0" step="1" inputmode="numeric" data-f="price" value="${r.price??""}"${can("edit_price")?"":" readonly"}></label>
   <label${can("cost")?"":" hidden"}>Achat (F)<input type="number" min="0" step="1" inputmode="numeric" data-f="cost" value="${r.cost??""}"${can("cost")?"":" readonly"}>${r.price!=null&&r.cost!=null?`<small style="font-weight:400">Marge : ${F(r.price-r.cost)} F</small>`:""}</label>
   <label>Qualité de la pièce<select data-f="part_quality"${can("update")?"":" disabled"}><option value="">À préciser</option><option value="original"${r.part_quality==="original"?" selected":""}>Originale (garantie 7 j)</option><option value="copie"${r.part_quality==="copie"?" selected":""}>Copie (garantie 3 j)</option></select>${warrTxt(r)}</label>
+  <div><button type="button" class="mini" data-qc="1">Contrôle qualité</button>${qcTxt(r)}</div>
   <label>Note interne<textarea data-f="note"${can("update")?"":" readonly"}>${esc(r.note||"")}</textarea></label></div>
  ${can("delete")?`<div style="margin-top:10px"><button type="button" class="mini d" data-del="1">Supprimer cette réparation</button></div>`:""}</article>`}
 function render(){
@@ -547,7 +575,8 @@ const onChange=async e=>{
  const id=Number(art.dataset.id),val=t.value,cur=rows.find(r=>r.id===id);
  if(f==="status"&&cur){
   if(val==="livre"){
-   const warn=(cur.price==null?"\nAttention : aucun prix n’est enregistré pour ce dossier.":"")+(cur.part_quality==="original"?"\nGarantie automatique : 7 jours à partir d’aujourd’hui (pièce originale).":cur.part_quality==="copie"?"\nGarantie automatique : 3 jours à partir d’aujourd’hui (pièce copie).":cur.ws?"":"\nATTENTION : la qualité de la pièce n’est pas précisée, aucune garantie ne sera créée. Annulez et choisissez Originale ou Copie.");
+   const qq=qcOf(cur),qcw=qq&&qq.done?"":"\nCONTRÔLE QUALITÉ non validé : vérifiez le téléphone avec le client avant de le remettre.";
+   const warn=qcw+(cur.price==null?"\nAttention : aucun prix n’est enregistré pour ce dossier.":"")+(cur.part_quality==="original"?"\nGarantie automatique : 7 jours à partir d’aujourd’hui (pièce originale).":cur.part_quality==="copie"?"\nGarantie automatique : 3 jours à partir d’aujourd’hui (pièce copie).":cur.ws?"":"\nATTENTION : la qualité de la pièce n’est pas précisée, aucune garantie ne sera créée. Annulez et choisissez Originale ou Copie.");
    if(!confirm("Confirmer la remise du téléphone au client ("+cur.code+") ?\nLe dossier sera déplacé dans les ARCHIVES."+warn)){t.value=cur.status;return}}
   else if(val==="annule"&&!confirm("Annuler la réparation "+cur.code+" ?\nLe dossier ira dans les archives.")){t.value=cur.status;return}
   else if(val==="pret"&&cur.price==null&&!confirm("Aucun prix n’est enregistré pour "+cur.code+".\nMarquer quand même comme prête ?")){t.value=cur.status;return}}
@@ -561,7 +590,16 @@ const onChange=async e=>{
   toast(msg);if(f==="part_quality"||j.warranty==="set")render()}
  catch(x){if(x.message!=="auth"){toast("Échec de l’enregistrement");load()}}};
 $("list").addEventListener("change",onChange);$("alist").addEventListener("change",onChange);
+let qId=0;
+function qOpen(r){qId=r.id;const q=qcOf(r),c=q?q.checks:{};$("qh").textContent=r.code+" · "+[r.brand,r.model].filter(Boolean).join(" ");$("qe").textContent="";$("qn").value=q?q.note||"":"";
+ $("ql").innerHTML=Object.keys(QCI).map(k=>`<div class="qi"><span>${esc(QCI[k])}</span><div class="qr">${[["ok","OK"],["na","N/A"],["ko","Échec"]].map(([v,t])=>`<label><input type="radio" name="q_${k}" value="${v}"${c[k]===v?" checked":""}><b class="${v}">${t}</b></label>`).join("")}</div></div>`).join("");$("qd").showModal()}
+$("qc").onclick=()=>$("qd").close();
+$("qall").onclick=()=>Object.keys(QCI).forEach(k=>{const el=document.querySelector(`#qd input[name=q_${k}][value=ok]`);if(el)el.checked=true});
+$("qf").onsubmit=async e=>{e.preventDefault();const checks={};Object.keys(QCI).forEach(k=>{const el=document.querySelector(`#qd input[name=q_${k}]:checked`);checks[k]=el?el.value:""});
+ try{const j=await api("qc_save",{id:qId,checks,note:$("qn").value});const i=rows.findIndex(r=>r.id===qId);if(i>-1)rows[i]=j.row;$("qd").close();render();toast(j.done?"Contrôle validé : le téléphone peut être remis":"Contrôle enregistré (incomplet ou en échec)")}
+ catch(x){if(x.message!=="auth")$("qe").textContent="Enregistrement impossible ("+x.message+")."}};
 const onClick=async e=>{
+ const qb=e.target.closest("button[data-qc]");if(qb){const r=rows.find(x=>x.id===Number(qb.closest("article").dataset.id));if(r)qOpen(r);return}
  const cp=e.target.closest("button[data-copy]");if(cp){const c=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast("Code "+c+" copié"),()=>toast("Code : "+c));return}
  const b=e.target.closest("button[data-del]");if(!b)return;
  const art=b.closest("article"),id=Number(art.dataset.id),r=rows.find(x=>x.id===id);if(!r)return;
