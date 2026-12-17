@@ -336,13 +336,23 @@ module.exports = async (req, res) => {
       await logAct("Contrôle qualité", `${cur.code} · ${done ? "validé" : ko.length ? "ÉCHEC : " + ko.map((k) => QC_ITEMS[k]).join(", ") : "incomplet"}`.slice(0, 400));
       return res.status(200).json({ ok: true, row: clean(row), done });
     }
+    if (b.action === "etat_get" || b.action === "etat_save") {
+      if (!can("create") && !can("update")) return res.status(403).json({ ok: false });
+      const id = Number(b.id);
+      const r = Number.isInteger(id) && (await q`select code, status from repairs where id = ${id}`)[0];
+      if (!r || (!can("archives") && ["livre", "annule"].includes(r.status))) return res.status(404).json({ ok: false });
+      if (b.action === "etat_get") return res.status(200).json({ ok: true, photos: await q`select side, data from repair_photos where repair_id = ${id} order by id` });
+      const etat = await require("./_etat").saveEtat(q, id, "atelier", b.etat, me.name || "Admin");
+      await logAct("État à la réception", r.code);
+      return res.status(200).json({ ok: true, etat });
+    }
     if (b.action === "create") {
       const email = one(b.email, 120);
       const n0 = (v) => Math.max(0, Math.round(Number(v)) || 0);
       const items = (Array.isArray(b.items) ? b.items : []).slice(0, 10)
         .map((i) => ({ piece: one(i.piece, 60), sale: n0(i.sale), cost: can("cost") ? n0(i.cost) : 0 })).filter((i) => i.piece);
       const sale = items.reduce((s, i) => s + i.sale, 0), cost = items.reduce((s, i) => s + i.cost, 0);
-      const d = { kind: "atelier", source: "atelier", name: one(b.name, 80), phone: one(b.phone, 30), email: EMAIL_RE.test(email) ? email : "", brand: one(b.brand, 40),
+      const d = { etat: b.etat, by: me.name || "Admin", kind: "atelier", source: "atelier", name: one(b.name, 80), phone: one(b.phone, 30), email: EMAIL_RE.test(email) ? email : "", brand: one(b.brand, 40),
         model: one(b.model, 80), piece: items.map((i) => i.piece).join(" + ").slice(0, 200), issue: one(b.issue, 800),
         part_quality: QUALITIES[b.part_quality] ? b.part_quality : null,
         price: items.length ? sale : null, cost: items.length && can("cost") ? cost : null, items: items.length ? JSON.stringify(items) : null };

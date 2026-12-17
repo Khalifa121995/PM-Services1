@@ -56,6 +56,9 @@ async function db() {
       await q`alter table repairs add column if not exists warranty_end date`;
       await q`alter table repairs add column if not exists part_quality text`;
       await q`alter table repairs add column if not exists qc text`;
+      await q`alter table repairs add column if not exists etat_client text`;
+      await q`alter table repairs add column if not exists etat_atelier text`;
+      await q`create table if not exists repair_photos (id serial primary key, repair_id integer not null references repairs(id) on delete cascade, side text not null, data text not null)`;
       // anciens dossiers : à domicile => commandé en ligne ; avec détail des pièces => saisi à l'atelier
       await q`update repairs set source = 'en_ligne' where source is null and kind = 'domicile'`;
       await q`update repairs set source = 'atelier' where source is null and items is not null`;
@@ -184,6 +187,10 @@ async function createRepair(d) {
         values (${code}, ${d.kind || "atelier"}, ${d.source || "atelier"}, ${d.name || null}, ${d.phone}, ${d.email || null}, ${d.brand || null}, ${d.model || null},
         ${d.piece || null}, ${d.issue || null}, ${d.city || null}, ${d.address || null}, ${d.slot || null},
         ${d.lat ?? null}, ${d.lng ?? null}, ${d.price ?? null}, ${d.cost ?? null}, ${d.items ?? null}, ${d.part_quality ?? null})`;
+      try {
+        const { id } = (await q`select id from repairs where code = ${code}`)[0];
+        await require("./_etat").saveEtat(q, id, d.source === "en_ligne" ? "client" : "atelier", d.etat, d.by || "Client");
+      } catch (e) { console.error("etat", e && e.message); }
       return code;
     } catch (e) {
       if (e && e.code === "23505") continue;

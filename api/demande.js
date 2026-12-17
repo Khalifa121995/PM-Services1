@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
   let code = null;
   if (!lookup && hasDb) {
     try {
-      code = await createRepair({ kind: type, source: "en_ligne", ...d });
+      code = await createRepair({ kind: type, source: "en_ligne", ...d, etat: b.etat });
     } catch (e) {
       console.error("db error", e && e.message);
     }
@@ -93,6 +93,7 @@ module.exports = async (req, res) => {
         ["Appareil", `${d.brand} ${d.model}`.trim()],
         ["Pièce", d.piece],
         ["Panne", d.issue],
+        ["État déclaré", one([...(Array.isArray(b.etat?.checks) ? b.etat.checks : []), b.etat?.note].filter(Boolean).join(", "), 500) || "Non précisé"],
       ];
   if (domicile) {
     rows.push(["Ville ou commune", d.city], ["Quartier et repère", d.address], ["Passage souhaité", d.slot]);
