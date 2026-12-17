@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, todayAbj, loginLocked, loginFailed, loginOk } = require("./_lib");
+const { WARRANTY_DAYS, QUALITIES, addDays, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, todayAbj, loginLocked, loginFailed, loginOk } = require("./_lib");
 const { sendReport, sendMonthReport, periodData } = require("./_rapport");
 
 const one = (s, n = 200) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
@@ -249,7 +249,7 @@ module.exports = async (req, res) => {
     /* le staff sans la permission « cost » ne voit jamais les prix d'achat */
     const clean = (r) => {
       const { warranty_start, warranty_end, ...rest } = r;
-      r = rest;
+      r = { ...rest, ws: warranty_start ? String(warranty_start instanceof Date ? warranty_start.toISOString() : warranty_start).slice(0, 10) : null, we: warranty_end ? String(warranty_end instanceof Date ? warranty_end.toISOString() : warranty_end).slice(0, 10) : null };
       if (can("cost")) return r;
       let items = r.items;
       try { const a = JSON.parse(r.items || "null"); if (Array.isArray(a)) items = JSON.stringify(a.map((i) => ({ ...i, cost: null }))); } catch {}
@@ -287,9 +287,21 @@ module.exports = async (req, res) => {
         : b.cost === "" || b.cost === null ? null
         : Math.max(0, Math.round(Number(b.cost)) || 0);
       const note = !can("update") || b.note === undefined ? cur.note : String(b.note).slice(0, 1000);
-      const rows = await q`update repairs set status = ${status}, price = ${price}, cost = ${cost}, note = ${note}, updated_at = now()
+      const quality = !can("update") || b.part_quality === undefined ? cur.part_quality
+        : QUALITIES[b.part_quality] ? b.part_quality : null;
+      const rows = await q`update repairs set status = ${status}, price = ${price}, cost = ${cost}, note = ${note}, part_quality = ${quality}, updated_at = now()
         where id = ${id} returning *`;
-      const row = rows[0];
+      let row = rows[0];
+      /* garantie automatique : au passage à « Livrée », si aucune garantie n'est déjà fixée */
+      let warranty = "none";
+      if (row.status === "livre" && cur.status !== "livre" && !cur.warranty_end) {
+        if (WARRANTY_DAYS[row.part_quality]) {
+          const start = todayAbj(), end = addDays(start, WARRANTY_DAYS[row.part_quality]);
+          row = (await q`update repairs set warranty_start = ${start}::date, warranty_end = ${end}::date where id = ${id} returning *`)[0];
+          warranty = "set";
+          await logAct("Garantie automatique", `${row.code} · pièce ${QUALITIES[row.part_quality].toLowerCase()} · ${WARRANTY_DAYS[row.part_quality]} jours · du ${start} au ${end}`);
+        } else warranty = "no_quality";
+      }
       let mail = "none";
       if (row.email && row.status !== cur.status) {
         const host = req.headers["x-forwarded-host"] || req.headers.host;
@@ -297,12 +309,13 @@ module.exports = async (req, res) => {
       }
       const changes = [];
       if (row.status !== cur.status) changes.push(`État : ${STATUSES[cur.status] || cur.status} → ${STATUSES[row.status] || row.status}`);
+      if ((row.part_quality || "") !== (cur.part_quality || "")) changes.push(`Qualité de la pièce : ${QUALITIES[cur.part_quality] || "non précisée"} → ${QUALITIES[row.part_quality] || "non précisée"}`);
       if (row.price !== cur.price) changes.push(`Prix client : ${fr(cur.price)} → ${fr(row.price)}`);
       if (row.cost !== cur.cost) changes.push(`Achat : ${fr(cur.cost)} → ${fr(row.cost)}`);
       if ((row.note || "") !== (cur.note || "")) changes.push(`Note interne : « ${cur.note || ""} » → « ${row.note || ""} »`);
       const alert = changes.length ? await alertOwner("Réparation modifiée", changes, row, me) : "none";
       if (changes.length) await logAct("Réparation modifiée", `${row.code} : ${changes.join(" ; ")}`.slice(0, 400));
-      return res.status(200).json({ ok: true, row: clean(row), mail, alert });
+      return res.status(200).json({ ok: true, row: clean(row), mail, alert, warranty });
     }
     if (b.action === "create") {
       const email = one(b.email, 120);
@@ -312,6 +325,7 @@ module.exports = async (req, res) => {
       const sale = items.reduce((s, i) => s + i.sale, 0), cost = items.reduce((s, i) => s + i.cost, 0);
       const d = { kind: "atelier", source: "atelier", name: one(b.name, 80), phone: one(b.phone, 30), email: EMAIL_RE.test(email) ? email : "", brand: one(b.brand, 40),
         model: one(b.model, 80), piece: items.map((i) => i.piece).join(" + ").slice(0, 200), issue: one(b.issue, 800),
+        part_quality: QUALITIES[b.part_quality] ? b.part_quality : null,
         price: items.length ? sale : null, cost: items.length && can("cost") ? cost : null, items: items.length ? JSON.stringify(items) : null };
       if (!d.phone || !d.model) return res.status(400).json({ ok: false, error: "invalid" });
       const code = await createRepair(d);

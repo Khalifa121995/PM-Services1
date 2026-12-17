@@ -3,6 +3,11 @@ const { neon } = require("@neondatabase/serverless");
 const SEED = require("./_seed");
 const COMPAT = require("./_compat_seed");
 
+/* garantie automatique à la remise du téléphone : pièce originale 7 jours, copie 3 jours */
+const WARRANTY_DAYS = { original: 7, copie: 3 };
+const QUALITIES = { original: "Originale", copie: "Copie" };
+const addDays = (day, n) => new Date(new Date(day + "T00:00:00Z").getTime() + n * 86400000).toISOString().slice(0, 10);
+
 const STATUSES = {
   recu: "Reçue",
   diagnostic: "En diagnostic",
@@ -43,6 +48,7 @@ async function db() {
       await q`alter table repairs add column if not exists source text`;
       await q`alter table repairs add column if not exists warranty_start date`;
       await q`alter table repairs add column if not exists warranty_end date`;
+      await q`alter table repairs add column if not exists part_quality text`;
       // anciens dossiers : à domicile => commandé en ligne ; avec détail des pièces => saisi à l'atelier
       await q`update repairs set source = 'en_ligne' where source is null and kind = 'domicile'`;
       await q`update repairs set source = 'atelier' where source is null and items is not null`;
@@ -167,10 +173,10 @@ async function createRepair(d) {
   for (let i = 0; i < 6; i++) {
     const code = "PM-" + crypto.randomInt(100000, 1000000);
     try {
-      await q`insert into repairs (code, kind, source, name, phone, email, brand, model, piece, issue, city, address, slot, lat, lng, price, cost, items)
+      await q`insert into repairs (code, kind, source, name, phone, email, brand, model, piece, issue, city, address, slot, lat, lng, price, cost, items, part_quality)
         values (${code}, ${d.kind || "atelier"}, ${d.source || "atelier"}, ${d.name || null}, ${d.phone}, ${d.email || null}, ${d.brand || null}, ${d.model || null},
         ${d.piece || null}, ${d.issue || null}, ${d.city || null}, ${d.address || null}, ${d.slot || null},
-        ${d.lat ?? null}, ${d.lng ?? null}, ${d.price ?? null}, ${d.cost ?? null}, ${d.items ?? null})`;
+        ${d.lat ?? null}, ${d.lng ?? null}, ${d.price ?? null}, ${d.cost ?? null}, ${d.items ?? null}, ${d.part_quality ?? null})`;
       return code;
     } catch (e) {
       if (e && e.code === "23505") continue;
@@ -357,4 +363,4 @@ async function sendMail({ to, subject, html, text }) {
   }
 }
 
-module.exports = { loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };
+module.exports = { WARRANTY_DAYS, QUALITIES, addDays, loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };

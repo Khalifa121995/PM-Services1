@@ -253,7 +253,7 @@ nav.m a[aria-current=page]{box-shadow:inset 0 -3px var(--blue)}
    <label>Pièce<select id="rp"></select></label>
    <div><label>Lieu</label><p style="margin-top:6px;color:var(--muted)">Dépôt à l’atelier. Pour une récupération chez vous, utilisez <a href="#domicile" style="color:var(--blue);font-weight:700;text-decoration:underline">Réparation à domicile</a>.</p></div>
    <label class="full">Panne<textarea id="ri" placeholder="Ex. écran cassé, ne charge plus"></textarea></label>
-  </div><div id="rq" aria-live="polite"></div><p class="err" id="re" role="alert"></p><p class="ok" id="rok" role="status"></p>
+  </div><p class="note" style="margin-top:12px;color:var(--muted);font-size:.92rem">Garantie : 7 jours sur pièce originale, 3 jours sur pièce copie. Le technicien vous précise la qualité de la pièce avant de commencer.</p><div id="rq" aria-live="polite"></div><p class="err" id="re" role="alert"></p><p class="ok" id="rok" role="status"></p>
   <button class="btn wa" type="submit" style="margin-top:16px;width:100%"><svg class="i"><use href="#chat"/></svg>Envoyer ma demande</button></form>
  </div></section>
 
@@ -292,6 +292,16 @@ nav.m a[aria-current=page]{box-shadow:inset 0 -3px var(--blue)}
    <label>Votre téléphone<input id="gt" inputmode="tel" autocomplete="tel"></label></div>
   <p class="err" id="ge" role="alert"></p><p class="ok" id="gok" role="status"></p>
   <button class="btn" type="submit" style="margin-top:14px"><svg class="i"><use href="#shield"/></svg>Vérifier ma garantie</button></form>
+  <div class="panel" style="margin-top:20px;max-width:820px">
+   <h3 style="color:var(--navy)">Notre garantie en bref</h3>
+   <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:12px">
+    <div class="card"><h3>Pièce originale</h3><p><b>7 jours</b> de garantie</p></div>
+    <div class="card"><h3>Pièce copie</h3><p><b>3 jours</b> de garantie</p></div></div>
+   <p style="margin-top:12px;color:var(--muted)">Avant chaque réparation, le technicien vous dit si la pièce posée est originale ou copie, donc la durée de votre garantie. Elle commence le jour où vous récupérez votre téléphone et s’enregistre automatiquement sous votre code de réparation.</p>
+   <details style="margin:12px 0 0;max-width:none"><summary>Ce que couvre la garantie</summary><p>Le défaut de fonctionnement de la pièce que nous avons posée (par exemple un écran qui ne répond plus au toucher ou un affichage défectueux, sans choc). Dans ce cas, la pièce est réparée ou remplacée sans frais, à l’atelier.</p></details>
+   <details style="margin:10px 0 0;max-width:none"><summary>Ce qui n’est pas couvert</summary><p>Chute, choc ou écran fissuré après la réparation ; dégât liquide ou humidité ; appareil ouvert ou réparé ailleurs ; autocollant de garantie retiré ou abîmé ; mauvaise utilisation (surchauffe, chargeur non adapté) ; problème logiciel ou virus ; panne sans lien avec la pièce remplacée.</p></details>
+   <details style="margin:10px 0 0;max-width:none"><summary>Comment faire jouer la garantie</summary><p>Venez à l’atelier avec votre téléphone et votre code de réparation (PM-000000), pendant la durée de la garantie. Vérifiez vos dates avec le formulaire ci-dessus. Ces conditions ne limitent pas les droits que la loi vous reconnaît en tant que consommateur.</p></details>
+  </div>
  </div></section>
 
  <section class="sec view" id="faq" data-t="Questions fréquentes"><div class="w">
@@ -462,7 +472,7 @@ $("gf").onsubmit=async e=>{e.preventDefault();
   const r=await fetch("/api/suivi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c,phone:t})});
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.warranty){const w=j.warranty,n=w.days_left;
-   $("gok").textContent=w.state==="active"?"✓ Garantie active pour "+j.device+" : du "+dfr(w.start)+" au "+dfr(w.end)+(n===0?" (dernier jour).":" ("+n+" jour"+(n>1?"s":"")+" restant"+(n>1?"s":"")+").")
+   $("gok").textContent=w.state==="active"?"✓ Garantie active pour "+j.device+(w.quality==="original"?" (pièce originale, "+w.total_days+" jours)":w.quality==="copie"?" (pièce copie, "+w.total_days+" jours)":"")+" : du "+dfr(w.start)+" au "+dfr(w.end)+(n===0?" (dernier jour).":" ("+n+" jour"+(n>1?"s":"")+" restant"+(n>1?"s":"")+").")
     :w.state==="soon"?"La garantie de "+j.device+" commence le "+dfr(w.start)+" et se termine le "+dfr(w.end)+"."
     :"La garantie de "+j.device+" a expiré le "+dfr(w.end)+". Contactez-nous si vous avez une question.";
    $("gf").reset()}
