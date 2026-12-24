@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const { QC_ITEMS, WARRANTY_DAYS, QUALITIES, addDays, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, cleanSettings, getSettings, todayAbj, loginLocked, loginFailed, loginOk } = require("./_lib");
+const paie = require("./_paie");
 const { sendReport, sendMonthReport, periodData } = require("./_rapport");
 
 const one = (s, n = 200) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
@@ -20,7 +21,7 @@ function statusMail(r, host, hours) {
   const label = STATUSES[r.status] || r.status;
   const device = [r.brand, r.model].filter(Boolean).join(" ") || "votre téléphone";
   const link = host ? `https://${host}/#suivi` : "";
-  const price = r.price ? `Prix convenu : ${new Intl.NumberFormat("fr-FR").format(r.price)} F` : "";
+  const price = r.price ? `Prix convenu : ${new Intl.NumberFormat("fr-FR").format(r.price)} F` + (r.paid ? ` · Déjà payé : ${fr(r.paid)} · Reste : ${fr(r.rest)}` : "") : "";
   const text = `Bonjour ${r.name || ""},\n\nÉtat de votre réparation ${r.code} (${device}) : ${label}.\n${msgOf(r.status, hours)}\n${price}\n\n${link ? "Suivre ma réparation : " + link + "\n" : ""}PM Services`;
   const html = `<div style="font-family:Arial,sans-serif;color:#0a1b3d;max-width:520px">
     <h2 style="color:#0a2a6b;margin:0 0 10px">Votre réparation ${esc(r.code)}</h2>
@@ -232,6 +233,7 @@ module.exports = async (req, res) => {
     };
     /* qui a le droit de faire quoi */
     const NEED = {
+      pay_add: ["create", "update"], acc_list: ["create", "stock"], acc_sell: ["create", "stock"], acc_save: ["stock"],
       create: ["create"], delete: ["delete"], report_now: ["reports"], report_month: ["reports"],
       cash_summary: ["cash"], cash_add: ["cash_out"],
       price_list: ["prices", "create"], price_save: ["prices"], price_delete: ["prices"],
@@ -256,6 +258,11 @@ module.exports = async (req, res) => {
       return { ...r, cost: null, items };
     };
 
+    await paie.ensure(q);
+    if (["pay_add", "acc_list", "acc_save", "acc_sell"].includes(b.action)) {
+      const [code, out] = await paie.handle(q, b, me, can, logAct);
+      return res.status(code).json(out);
+    }
     if (b.action === "me") return res.status(200).json({ ok: true, me: meOf(me) });
     if (b.action === "change_password") {
       if (isSuper) return res.status(400).json({ ok: false, error: "super" });
@@ -270,7 +277,7 @@ module.exports = async (req, res) => {
     if (b.action === "list") {
       let rows = await q`select * from repairs order by created_at desc limit 2000`;
       if (!can("archives")) rows = rows.filter((r) => r.status !== "livre" && r.status !== "annule");
-      return res.status(200).json({ ok: true, rows: rows.map(clean) });
+      return res.status(200).json({ ok: true, rows: (await paie.attach(q, rows)).map(clean) });
     }
     if (b.action === "update") {
       const id = Number(b.id);
@@ -289,6 +296,17 @@ module.exports = async (req, res) => {
       const note = !can("update") || b.note === undefined ? cur.note : String(b.note).slice(0, 1000);
       const quality = !can("update") || b.part_quality === undefined ? cur.part_quality
         : QUALITIES[b.part_quality] ? b.part_quality : null;
+      /* pas de remise sans solde ; remboursement de l'acompte si annulation */
+      const money = (await paie.attach(q, [{ ...cur, price }]))[0];
+      if (status === "livre" && cur.status !== "livre" && cur.pay_tracked && money.rest > 0) {
+        if (b.collect) await paie.pay(q, id, money.rest, b.method, me.name);
+        else if (!(b.credit && isSuper)) return res.status(400).json({ ok: false, error: "balance" });
+        else await logAct("Remise à crédit", `${cur.code} · reste ${money.rest} F`);
+      }
+      if (status === "annule" && cur.status !== "annule" && b.refund && money.paid > 0) {
+        await paie.pay(q, id, -money.paid, b.method, me.name);
+        await logAct("Acompte remboursé", `${cur.code} · ${money.paid} F`);
+      }
       const rows = await q`update repairs set status = ${status}, price = ${price}, cost = ${cost}, note = ${note}, part_quality = ${quality}, updated_at = now()
         where id = ${id} returning *`;
       let row = rows[0];
@@ -302,6 +320,7 @@ module.exports = async (req, res) => {
           await logAct("Garantie automatique", `${row.code} · pièce ${QUALITIES[row.part_quality].toLowerCase()} · ${WARRANTY_DAYS[row.part_quality]} jours · du ${start} au ${end}`);
         } else warranty = "no_quality";
       }
+      row = (await paie.attach(q, [row]))[0];
       let mail = "none";
       if (row.email && row.status !== cur.status) {
         const host = req.headers["x-forwarded-host"] || req.headers.host;
@@ -332,7 +351,7 @@ module.exports = async (req, res) => {
       const done = Object.values(checks).every((v) => v === "ok" || v === "na");
       const ko = Object.keys(checks).filter((k) => checks[k] === "ko");
       const qc = JSON.stringify({ checks, note, by: me.name || "Admin", at: new Date().toISOString(), done });
-      const row = (await q`update repairs set qc = ${qc}, updated_at = now() where id = ${id} returning *`)[0];
+      const row = (await paie.attach(q, await q`update repairs set qc = ${qc}, updated_at = now() where id = ${id} returning *`))[0];
       await logAct("Contrôle qualité", `${cur.code} · ${done ? "validé" : ko.length ? "ÉCHEC : " + ko.map((k) => QC_ITEMS[k]).join(", ") : "incomplet"}`.slice(0, 400));
       return res.status(200).json({ ok: true, row: clean(row), done });
     }
@@ -358,6 +377,11 @@ module.exports = async (req, res) => {
         price: items.length ? sale : null, cost: items.length && can("cost") ? cost : null, items: items.length ? JSON.stringify(items) : null };
       if (!d.phone || !d.model) return res.status(400).json({ ok: false, error: "invalid" });
       const code = await createRepair(d);
+      const deposit = items.length ? Math.min(paie.n0(b.deposit), sale) : paie.n0(b.deposit);
+      if (deposit) {
+        const { id } = (await q`select id from repairs where code = ${code}`)[0];
+        await paie.pay(q, id, deposit, b.method, me.name);
+      }
       let added = [];
       try { added = await autoPrices(q, d.brand, d.model, items); } catch (e) { console.error("auto prix", e && e.message); }
       /* stock : chaque pièce réparée et disponible est retirée automatiquement (sauf si décochée) */

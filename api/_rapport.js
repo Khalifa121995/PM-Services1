@@ -1,4 +1,5 @@
 const { db, sendMail } = require("./_lib");
+const paie = require("./_paie");
 
 const TZ = "Africa/Abidjan";
 const F = (n) => new Intl.NumberFormat("fr-FR").format(n || 0);
@@ -14,6 +15,7 @@ const recipients = () => (process.env.NOTIFY_TO || "").split(",").map((x) => x.t
 async function periodData(period, date) {
   const q = await db();
   const D = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : null; // date précise (AAAA-MM-JJ) ou aujourd'hui
+  await paie.ensure(q);
   let rows, outs;
   if (period === "day") {
     rows = await q`select * from repairs
@@ -27,8 +29,16 @@ async function periodData(period, date) {
       where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', coalesce(${D}::timestamp, now() at time zone 'Africa/Abidjan')) order by created_at`;
   }
   const live = rows.filter((r) => r.status !== "annule");
-  const sales = live.reduce((s, r) => s + (r.price || 0), 0);
-  const cost = live.reduce((s, r) => s + (r.cost || 0), 0);
+  /* encaissements de la période (acomptes, soldes, accessoires au comptoir) */
+  const month = period !== "day";
+  const [m] = await q`with k as (select date_trunc(${month ? "month" : "day"}, coalesce(${D}::timestamp, now() at time zone 'Africa/Abidjan')) d)
+    select
+    (select coalesce(sum(amount),0) from payments, k where date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int pay,
+    (select coalesce(sum(price*qty),0) from acc_sales, k where repair_id is null and date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int acc,
+    (select coalesce(sum(cost*qty),0) from acc_sales, k where date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int acost`;
+  /* anciens dossiers (sans suivi des paiements) : comptés au prix, comme avant */
+  const sales = live.reduce((s, r) => s + (r.pay_tracked ? 0 : r.price || 0), 0) + m.pay + m.acc;
+  const cost = live.reduce((s, r) => s + (r.cost || 0), 0) + m.acost;
   const out = outs.reduce((s, o) => s + (o.amount || 0), 0);
   return { rows, live, outs, sales, cost, out, margin: sales - cost, solde: sales - cost - out, count: live.length };
 }
