@@ -201,6 +201,7 @@ dialog{border-radius:22px;max-height:94vh;box-shadow:0 24px 60px rgb(6 24 63/35%
 .pay{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff4e0;color:#6b4100}.pay.ok{background:#e5f5ec;color:#0a5a32}
 </style>
 <script src="/etat.js"></script>
+<script src="/etapes.js"></script>
 <script src="/paie.js"></script>
 </head>
 <body>
@@ -680,7 +681,7 @@ $("nf").onsubmit=async e=>{e.preventDefault();
  try{const j=await api("create",{name:$("nn").value,phone,email:$("nem").value,brand,model,items,deposit:$("dep").value,method:$("depm").value,issue:$("ni").value,part_quality:pq,skip_stock:skipStock(),etat:await ETAT.read($("nf"))});
   $("nd").close();const ad=j.added||[];if((j.stock_used||[]).length)api("stock_list").then(x=>{stock=x.rows;stockMoves=x.moves}).catch(()=>{});toast("Dossier créé : "+j.code+((j.stock_used||[]).length?" · retiré du stock : "+j.stock_used.map(u=>u.piece+" (reste "+u.qty+")").join(", "):"")+(j.stock_error?" · ATTENTION : stock non mis à jour":"")+(ad.length?" · ajouté à la base des prix ("+ad.join(", ")+")":""));if(ad.length)api("price_list").then(x=>{prices=x.rows}).catch(()=>{});filter="actives";setTab(1);load()}
  catch(x){if(x.message==="auth"){$("nd").close();toast("Session expirée : reconnectez-vous puis réessayez");return}
-  $("ne").textContent=x.message==="invalid"?"Téléphone et modèle obligatoires.":x instanceof TypeError?"Pas de connexion internet. Vérifiez la liste des dossiers avant de réessayer.":"Création impossible ("+x.message+")."}
+  $("ne").textContent=x.message==="etat"?"Le contrôle de l’état du téléphone est obligatoire.":x.message==="invalid"?"Téléphone et modèle obligatoires.":x instanceof TypeError?"Pas de connexion internet. Vérifiez la liste des dossiers avant de réessayer.":"Création impossible ("+x.message+")."}
  finally{sb.disabled=false}};
 /* marque -> modèle */
 const CAT={
@@ -863,7 +864,7 @@ $("pf").onsubmit=async e=>{e.preventDefault();
 
 /* ===== assistant ===== */
 const KB=[
- {q:"Créer une réparation",k:"nouvelle creer ajouter enregistrer dossier client deposer reparation",a:"<ol><li>Touchez <b>+ Nouvelle réparation</b> en haut.</li><li>Écrivez le nom et le téléphone du client (e-mail facultatif : il sera prévenu à chaque changement d’état).</li><li>Touchez la <b>marque</b>, puis le <b>modèle</b> dans la liste (ou tapez-le).</li><li>Cochez ce qu’il faut réparer : écran, vitre arrière, ensemble… Le prix de vente apparaît tout seul s’il est dans l’onglet Prix. Ajoutez le prix d’achat de la pièce.</li><li>Touchez <b>Enregistrer</b> : un code <b>PM-xxxxxx</b> est créé, à écrire sur le reçu du client.</li></ol>"},
+ {q:"Créer une réparation",k:"nouvelle creer ajouter enregistrer dossier client deposer reparation",a:"<ol><li>Touchez <b>+ Nouvelle réparation</b> en haut.</li><li>Écrivez le nom et le téléphone du client (e-mail facultatif : il sera prévenu à chaque changement d’état).</li><li>Touchez la <b>marque</b>, puis le <b>modèle</b> dans la liste (ou tapez-le).</li><li>Cochez ce qu’il faut réparer : écran, vitre arrière, ensemble… Le prix de vente apparaît tout seul s’il est dans l’onglet Prix. Ajoutez le prix d’achat de la pièce.</li><li>Une seule question s’affiche à la fois : touchez <b>OK</b> pour passer à la suivante.</li><li>Faites le <b>contrôle de l’état</b> du téléphone (obligatoire), puis saisissez l’acompte.</li><li>Touchez <b>Enregistrer</b> : un code <b>PM-xxxxxx</b> est créé, à écrire sur le reçu du client.</li></ol>"},
  {q:"Vérifier la compatibilité d’un écran",k:"compatibilite compatible ecran reference fournisseur tecno infinix itel commander equivalent meme ecran",a:"Onglet <b>Compat.</b> : tapez le modèle du téléphone (Tecno, Infinix ou Itel) ou la référence de l’écran (ex. <b>KG5K</b>). Vous voyez la <b>référence à commander</b> chez le fournisseur et la liste des autres modèles qui utilisent le même écran. Si vous avez déjà un écran compatible en stock, il est signalé. Vérifiez toujours le connecteur avant de commander."},
  {q:"Changer l’état",k:"etat statut changer modifier avancer diagnostic piece reparation prete",a:"Sur la carte du dossier, ouvrez la liste en haut à droite et choisissez le nouvel état : <b>Reçue → En diagnostic → En attente de pièce → En réparation → Prête à récupérer → Livrée</b>. Si le client a un e-mail, il est prévenu automatiquement."},
  {q:"Où va une réparation livrée ?",k:"livree livre archive archives terminee finie ranger encombre disparait",a:"Quand vous choisissez <b>Livrée</b>, le dossier est <b>archivé</b> : il quitte la liste de l’atelier et va dans l’onglet <b>Archives</b>. Vous y retrouvez tout par recherche (code, nom, téléphone, modèle) ou par période. Une réparation <b>annulée</b> est archivée aussi."},

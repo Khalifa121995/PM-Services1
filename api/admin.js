@@ -376,6 +376,7 @@ module.exports = async (req, res) => {
         part_quality: QUALITIES[b.part_quality] ? b.part_quality : null,
         price: items.length ? sale : null, cost: items.length && can("cost") ? cost : null, items: items.length ? JSON.stringify(items) : null };
       if (!d.phone || !d.model) return res.status(400).json({ ok: false, error: "invalid" });
+      if (!b.etat || !Array.isArray(b.etat.checks) || !b.etat.checks.length) return res.status(400).json({ ok: false, error: "etat" });
       const code = await createRepair(d);
       const deposit = items.length ? Math.min(paie.n0(b.deposit), sale) : paie.n0(b.deposit);
       if (deposit) {
