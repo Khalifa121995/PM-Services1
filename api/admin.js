@@ -421,7 +421,7 @@ module.exports = async (req, res) => {
       return res.status(r.ok ? 200 : 502).json({ ok: r.ok, count: r.count, error: r.ok ? undefined : "mail_" + r.status });
     }
     if (b.action === "cash_summary") {
-      const pub = (d) => ({ sales: d.sales, cost: d.cost, out: d.out, margin: d.margin, solde: d.solde, count: d.count, outs: d.outs,
+      const pub = (d) => ({ sales: d.sales, cost: d.cost, out: d.out, margin: d.margin, solde: d.solde, count: d.count, outs: d.outs, acc: d.accRows,
         rows: d.rows.map((r) => ({ code: r.code, name: r.name, brand: r.brand, model: r.model, piece: r.piece, price: r.price, cost: r.cost, status: r.status, created_at: r.created_at })) });
       const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || "")) ? String(b.date) : null;
       const day = await periodData("day", date);

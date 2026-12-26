@@ -20,6 +20,8 @@ function ensure(q) {
       repair_id integer references repairs(id) on delete cascade, by_name text,
       created_at timestamptz not null default now())`;
     await q`alter table accessories add column if not exists category text not null default ''`;
+    await q`alter table accessories add column if not exists last_sold_at timestamptz`;
+    await q`alter table acc_sales add column if not exists method text`;
   })().catch((e) => { ready = null; throw e; }));
 }
 
@@ -55,7 +57,7 @@ async function handle(q, b, me, can, log) {
     return [200, { ok: true }];
   }
   if (b.action === "acc_list") {
-    const rows = await q`select * from accessories order by name`;
+    const rows = await q`select *, greatest(0, ceil(60 - extract(epoch from now() - coalesce(last_sold_at, now() - interval '1 hour'))))::int as wait from accessories order by name`;
     return [200, { ok: true, rows: can("cost") ? rows : rows.map((r) => ({ ...r, cost: null })) }];
   }
   if (b.action === "acc_save") {
@@ -100,11 +102,20 @@ async function handle(q, b, me, can, log) {
       repair = (await q`select id, pay_tracked, status from repairs where code = ${code}`)[0];
       if (!repair || !repair.pay_tracked || ["livre", "annule"].includes(repair.status)) return [400, { ok: false, error: "code" }];
     }
-    const a = (await q`update accessories set qty = qty - ${qty} where id = ${Number(b.id) || 0} and qty >= ${qty} returning *`)[0];
-    if (!a) return [400, { ok: false, error: "stock" }];
-    const price = b.free ? 0 : a.price;
-    await q`insert into acc_sales (accessory_id, name, qty, price, cost, repair_id, by_name)
-      values (${a.id}, ${a.name}, ${qty}, ${price}, ${a.cost}, ${repair ? repair.id : null}, ${me.name})`;
+    const id = Number(b.id) || 0, free = !!b.free, method = METHODS.includes(b.method) ? b.method : "especes";
+    /* une seule requête : retrait du stock + écriture de la vente, bloqués 60 s par article (double clic, deux appareils) */
+    const a = (await q`with a as (
+        update accessories set qty = qty - ${qty}, last_sold_at = now()
+        where id = ${id} and qty >= ${qty} and (last_sold_at is null or last_sold_at <= now() - interval '60 seconds')
+        returning *),
+      s as (insert into acc_sales (accessory_id, name, qty, price, cost, repair_id, by_name, method)
+        select id, name, ${qty}::int, case when ${free}::boolean then 0 else price end, cost,
+          ${repair ? repair.id : null}::int, ${me.name}::text, ${method}::text from a)
+      select * from a`)[0];
+    if (!a) {
+      const c = (await q`select qty from accessories where id = ${id}`)[0];
+      return [400, { ok: false, error: c && c.qty >= qty ? "wait" : "stock" }];
+    }
     await log(b.free ? "Accessoire offert" : "Accessoire vendu", `${a.name} x${qty}${code ? " · " + code : ""}`);
     return [200, { ok: true, left: a.qty }];
   }

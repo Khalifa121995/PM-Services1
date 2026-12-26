@@ -36,11 +36,13 @@ async function periodData(period, date) {
     (select coalesce(sum(amount),0) from payments, k where date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int pay,
     (select coalesce(sum(price*qty),0) from acc_sales, k where repair_id is null and date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int acc,
     (select coalesce(sum(cost*qty),0) from acc_sales, k where date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int acost`;
+  const accRows = month ? [] : await q`select name, qty, price * qty as total, method, by_name, repair_id, created_at from acc_sales
+    where (created_at at time zone 'Africa/Abidjan')::date = coalesce(${D}::date, (now() at time zone 'Africa/Abidjan')::date) order by id desc`;
   /* anciens dossiers (sans suivi des paiements) : comptés au prix, comme avant */
   const sales = live.reduce((s, r) => s + (r.pay_tracked ? 0 : r.price || 0), 0) + m.pay + m.acc;
   const cost = live.reduce((s, r) => s + (r.cost || 0), 0) + m.acost;
   const out = outs.reduce((s, o) => s + (o.amount || 0), 0);
-  return { rows, live, outs, sales, cost, out, margin: sales - cost, solde: sales - cost - out, count: live.length };
+  return { accRows, rows, live, outs, sales, cost, out, margin: sales - cost, solde: sales - cost - out, count: live.length };
 }
 
 const td = "padding:6px;border:1px solid #d4e0f2;font-size:13px";
@@ -83,6 +85,7 @@ async function sendReport() {
     <p><b>${d.rows.length}</b> réparation(s)</p>
     ${totalsHtml(d, "Solde de la journée")}
     <h3 style="color:#0a2a6b">Réparations</h3>${repairsHtml(d.rows)}
+    <h3 style="color:#0a2a6b">Accessoires</h3>${d.accRows.length ? `<ul>${d.accRows.map((s) => `<li>${esc(s.name)} x${s.qty} : ${F(s.total)} F${s.repair_id ? " (sur réparation)" : ""}</li>`).join("")}</ul>` : "<p>Aucune vente.</p>"}
     <h3 style="color:#0a2a6b">Sorties de caisse</h3>${outsHtml(d.outs)}
     <p style="color:#4a6288;font-size:12px">Annulées exclues des totaux. Solde = ventes − achats − sorties de caisse.</p></div>`;
   const text = `Rapport du ${day}\n${d.rows.length} réparation(s)\nVentes ${F(d.sales)} F – Achats ${F(d.cost)} F – Marge ${F(d.margin)} F – Sorties de caisse ${F(d.out)} F\nSOLDE DE LA JOURNÉE : ${F(d.solde)} F\n\n${repairsText(d.rows)}\n\nSorties de caisse :\n${outsText(d.outs) || "aucune"}`;
