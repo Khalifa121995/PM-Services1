@@ -2,6 +2,7 @@
 let ready;
 const n0 = (v) => Math.max(0, Math.round(Number(v)) || 0);
 const txt = (s, n = 80) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
+const CATS = ["Écouteurs", "Chargeurs", "Casques Bluetooth", "Câbles Type C", "Autres câbles", "Autres"];
 const METHODS = ["especes", "wave", "orange", "mtn", "moov"];
 
 function ensure(q) {
@@ -18,6 +19,7 @@ function ensure(q) {
       name text not null, qty integer not null, price integer not null, cost integer not null default 0,
       repair_id integer references repairs(id) on delete cascade, by_name text,
       created_at timestamptz not null default now())`;
+    await q`alter table accessories add column if not exists category text not null default ''`;
   })().catch((e) => { ready = null; throw e; }));
 }
 
@@ -61,11 +63,35 @@ async function handle(q, b, me, can, log) {
     if (!name) return [400, { ok: false, error: "invalid" }];
     const cur = (await q`select * from accessories where lower(name) = lower(${name})`)[0];
     const cost = can("cost") && b.cost !== "" && b.cost != null ? n0(b.cost) : cur ? cur.cost : 0;
+    const category = CATS.includes(b.category) ? b.category : cur ? cur.category : "";
     /* même nom = mise à jour du prix et ajout de la quantité reçue */
-    if (cur) await q`update accessories set price = ${price}, cost = ${cost}, qty = qty + ${qty} where id = ${cur.id}`;
-    else await q`insert into accessories (name, price, cost, qty) values (${name}, ${price}, ${cost}, ${qty})`;
+    if (cur) await q`update accessories set price = ${price}, cost = ${cost}, qty = qty + ${qty}, category = ${category} where id = ${cur.id}`;
+    else await q`insert into accessories (name, price, cost, qty, category) values (${name}, ${price}, ${cost}, ${qty}, ${category})`;
     await log("Accessoire enregistré", `${name} · +${qty}`);
     return [200, { ok: true }];
+  }
+  if (b.action === "inv_apply") {
+    /* la ligne n'est corrigée que si la quantité n'a pas changé depuis l'ouverture de l'inventaire */
+    let done = 0, skipped = 0;
+    for (const l of (Array.isArray(b.lines) ? b.lines : []).slice(0, 500)) {
+      const id = Number(l.id) || 0, was = n0(l.expected), now = n0(l.counted), d = now - was;
+      if (!d) continue;
+      let name;
+      if (l.kind === "part") {
+        const r = (await q`update stock set qty = ${now}, updated_at = now() where id = ${id} and qty = ${was} returning *`)[0];
+        if (r) {
+          name = `${r.piece} ${r.brand} ${r.model}`;
+          await q`insert into stock_moves (stock_id, delta, label, note) values (${r.id}, ${d}, ${name}, ${"Inventaire"})`;
+        }
+      } else {
+        const r = (await q`update accessories set qty = ${now} where id = ${id} and qty = ${was} returning *`)[0];
+        if (r) name = r.name;
+      }
+      if (!name) { skipped++; continue; }
+      done++;
+      await log("Correction d'inventaire", `${name} : ${was} → ${now}`);
+    }
+    return [200, { ok: true, done, skipped }];
   }
   if (b.action === "acc_sell") {
     const qty = n0(b.qty) || 1, code = txt(b.code, 20).toUpperCase();

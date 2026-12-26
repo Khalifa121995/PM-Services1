@@ -233,7 +233,7 @@ module.exports = async (req, res) => {
     };
     /* qui a le droit de faire quoi */
     const NEED = {
-      pay_add: ["create", "update"], acc_list: ["create", "stock"], acc_sell: ["create", "stock"], acc_save: ["stock"],
+      pay_add: ["create", "update"], acc_list: ["create", "stock"], acc_sell: ["create", "stock"], acc_save: ["stock"], inv_apply: ["stock"],
       create: ["create"], delete: ["delete"], report_now: ["reports"], report_month: ["reports"],
       cash_summary: ["cash"], cash_add: ["cash_out"],
       price_list: ["prices", "create"], price_save: ["prices"], price_delete: ["prices"],
@@ -259,7 +259,7 @@ module.exports = async (req, res) => {
     };
 
     await paie.ensure(q);
-    if (["pay_add", "acc_list", "acc_save", "acc_sell"].includes(b.action)) {
+    if (["pay_add", "acc_list", "acc_save", "acc_sell", "inv_apply"].includes(b.action)) {
       const [code, out] = await paie.handle(q, b, me, can, logAct);
       return res.status(code).json(out);
     }

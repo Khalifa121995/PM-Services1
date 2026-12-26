@@ -21,7 +21,7 @@ function check(r,status){
     return {refund:confirm("Le client a versé "+f(r.paid)+".\nOK = vous le remboursez.\nAnnuler = vous gardez l’acompte.")};
   return {}}
 function dlg(html){let d=$("pd");if(!d){d=document.createElement("dialog");d.id="pd";document.body.append(d)}
-  d.innerHTML=html+'<p class="err" id="pe" role="alert"></p><button type="button" class="mini" id="px">Fermer</button>';
+  d.className="";d.innerHTML=html+'<p class="err" id="pe" role="alert"></p><button type="button" class="mini" id="px">Fermer</button>';
   $("px").onclick=()=>d.close();if(!d.open)d.showModal();return d}
 const ERR={amount:"Montant invalide ou supérieur au reste.",stock:"Stock insuffisant.",code:"Code introuvable ou dossier déjà clos.",invalid:"Vérifiez les champs."};
 function submit(form,action,data,done){form.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
@@ -31,25 +31,64 @@ function payOpen(r){
   <label>Montant reçu (F)<input id="pa" type="number" min="1" inputmode="numeric" required value="${r.price!=null?r.rest:""}"></label>
   <label>Moyen<select id="pm">${opts}</select></label><button class="btn">Encaisser</button></form>`);
   submit($("pf"),"pay_add",()=>({id:r.id,amount:$("pa").value,method:$("pm").value}),async()=>{$("pd").close();toast("Paiement enregistré");await load()})}
+const CATS=["Écouteurs","Chargeurs","Casques Bluetooth","Câbles Type C","Autres câbles","Autres"];
+/* articles sans catégorie : classement d'après le nom */
+const catOf=a=>{if(a.category)return a.category;const n=a.name.toLowerCase();
+  return /casque|bluetooth|blootooth/.test(n)?CATS[2]:/[ée]couteur|airpod/.test(n)?CATS[0]:/c[aâ]ble|cordon/.test(n)?(/type.?c|usb.?c/.test(n)?CATS[3]:CATS[4]):/charg/.test(n)?CATS[1]:CATS[5]};
+document.head.insertAdjacentHTML("beforeend",`<style>#pd.wide{width:min(760px,94vw);max-height:90vh}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button[aria-pressed=true]{background:var(--navy);color:#fff}.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.art{border:1px solid #8886;border-radius:10px;padding:10px;display:grid;gap:4px;align-content:space-between}.art.low{border-color:#d97706}.inv{width:100%;border-collapse:collapse;margin:10px 0}.inv td,.inv th{padding:6px 4px;border-bottom:1px solid #8884;text-align:left}.inv input{width:72px}</style>`);
+const wide=html=>{const d=dlg(html);d.className="wide";return d};
+let cat="";
 async function accOpen(){
   list=(await api("acc_list")).rows;
-  const low=list.filter(a=>a.qty<=2);
-  dlg(`<h3>Accessoires</h3>${low.length?`<p class="err">Stock bas : ${low.map(a=>esc(a.name)+" ("+a.qty+")").join(", ")}</p>`:""}
-  <form class="g" id="sf"><label>Article<select id="sa">${list.map(a=>`<option value="${a.id}"${a.qty?"":" disabled"}>${esc(a.name)} · ${f(a.price)} · stock ${a.qty}</option>`).join("")}</select></label>
-  <label>Quantité<input id="sq" type="number" min="1" value="1"></label>
+  wide(`<h3>Accessoires</h3><input id="as" type="search" placeholder="Chercher un article" aria-label="Chercher un article">
+  <div class="chips" id="ach">${["",...CATS].map(c=>`<button type="button" class="mini" data-c="${c}" aria-pressed="${c===cat}">${c||"Tout"}</button>`).join("")}</div>
+  <div class="arts" id="al"></div>
+  <form class="g" id="sf" hidden><b id="sn"></b><label>Quantité<input id="sq" type="number" min="1" value="1" required></label>
   <label>Code réparation (vide = vente au comptoir)<input id="sc" list="scl" placeholder="PM-000000"></label>
   <datalist id="scl">${rows.filter(r=>r.pay_tracked&&!archived(r)).map(r=>`<option value="${esc(r.code)}">${esc([r.name,r.model].filter(Boolean).join(" · "))}</option>`).join("")}</datalist>
-  <label><span><input id="so" type="checkbox"> Offert (ex. avec un changement d’écran)</span></label>
-  <button class="btn"${list.some(a=>a.qty)?"":" disabled"}>Valider la sortie</button></form>
-  ${can("stock")?`<details><summary>Ajouter ou réapprovisionner un article</summary><form class="g" id="af">
-  <label>Nom<input id="an" required maxlength="80" list="anl"></label><datalist id="anl">${list.map(a=>`<option value="${esc(a.name)}">`).join("")}</datalist>
+  <label><span><input id="so" type="checkbox"> Offert</span></label><p id="st"></p><button class="btn">Valider la vente</button></form>
+  ${can("stock")?`<details id="ad"><summary>Ajouter ou réapprovisionner un article</summary><form class="g" id="af">
+  <label>Nom<input id="an" required maxlength="80" list="anl" placeholder="Câble Type C 1 m"></label><datalist id="anl">${list.map(a=>`<option value="${esc(a.name)}">`).join("")}</datalist>
+  <label>Catégorie<select id="ag">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></label>
   <label>Prix de vente (F)<input id="ap2" type="number" min="0" required></label>
   <label${can("cost")?"":" hidden"}>Prix d’achat (F)<input id="ac" type="number" min="0"></label>
   <label>Quantité reçue<input id="aq" type="number" min="0" value="1"></label><button class="btn">Enregistrer</button></form></details>`:""}`);
-  submit($("sf"),"acc_sell",()=>({id:$("sa").value,qty:$("sq").value,code:$("sc").value,free:$("so").checked}),async()=>{toast("Sortie enregistrée");await load();await accOpen()});
-  if($("af")){$("an").onchange=()=>{const a=list.find(x=>x.name.toLowerCase()===$("an").value.trim().toLowerCase());if(a){$("ap2").value=a.price;$("ac").value=a.cost??"";$("aq").value=0}};
-    submit($("af"),"acc_save",()=>({name:$("an").value,price:$("ap2").value,cost:$("ac").value,qty:$("aq").value}),async()=>{toast("Article enregistré");await accOpen()})}}
+  let sel=null;
+  const draw=()=>{const t=$("as").value.trim().toLowerCase(),l=list.filter(a=>(!cat||catOf(a)===cat)&&a.name.toLowerCase().includes(t));
+    $("al").innerHTML=l.length?l.map(a=>`<div class="art${a.qty<=2?" low":""}"><b>${esc(a.name)}</b><span>${f(a.price)}</span><small>${a.qty?"Stock : "+a.qty+(a.qty<=2?" (bas)":""):"Rupture"}</small><button type="button" class="mini" data-a="${a.id}"${a.qty?"":" disabled"}>Vendre</button></div>`).join(""):"<p>Aucun article ici.</p>"};
+  const total=()=>{if(sel)$("st").textContent="À encaisser : "+f($("so").checked?0:sel.price*(Number($("sq").value)||0))};
+  draw();$("as").oninput=draw;$("sq").oninput=$("so").onchange=total;
+  $("ach").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;[...$("ach").children].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
+  $("al").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;sel=list.find(a=>a.id===Number(b.dataset.a));$("sf").hidden=false;$("sn").textContent=sel.name;$("sq").max=sel.qty;$("sq").value=1;total();$("sf").scrollIntoView({block:"nearest"})};
+  submit($("sf"),"acc_sell",()=>({id:sel.id,qty:$("sq").value,code:$("sc").value,free:$("so").checked}),async()=>{toast("Vente enregistrée");await load();await accOpen()});
+  if($("af")){if(cat)$("ag").value=cat;
+    $("an").onchange=()=>{const a=list.find(x=>x.name.toLowerCase()===$("an").value.trim().toLowerCase());if(a){$("ag").value=catOf(a);$("ap2").value=a.price;$("ac").value=a.cost??"";$("aq").value=0}};
+    submit($("af"),"acc_save",()=>({name:$("an").value,category:$("ag").value,price:$("ap2").value,cost:$("ac").value,qty:$("aq").value}),async()=>{toast("Article enregistré");await accOpen()})}}
+async function invOpen(){
+  const [a,s]=await Promise.all([api("acc_list"),api("stock_list")]);
+  const all=[...s.rows.map(r=>({kind:"part",id:r.id,cat:"Pièces",name:r.piece+" "+r.brand+" "+r.model,qty:r.qty})),
+    ...a.rows.map(r=>({kind:"acc",id:r.id,cat:catOf(r),name:r.name,qty:r.qty,price:r.price,cost:r.cost}))];
+  const sum=k=>a.rows.reduce((t,r)=>t+r.qty*(r[k]||0),0),edit=can("stock");
+  wide(`<h3>Inventaire de l’atelier</h3><p>Pièces : <b>${s.rows.reduce((t,r)=>t+r.qty,0)}</b> · Accessoires : <b>${a.rows.reduce((t,r)=>t+r.qty,0)}</b> · Valeur de vente des accessoires : <b>${f(sum("price"))}</b>${can("cost")?` · Valeur d’achat : <b>${f(sum("cost"))}</b>`:""}</p>
+  <input id="is" type="search" placeholder="Chercher une pièce ou un article" aria-label="Chercher dans l’inventaire">
+  <form id="if"><table class="inv"><thead><tr><th>Article</th><th>Enregistré</th>${edit?"<th>Compté</th><th>Écart</th>":""}</tr></thead><tbody>${all.map((r,i)=>`<tr><td>${esc(r.name)}<br><small>${r.cat}</small></td><td>${r.qty}</td>${edit?`<td><input type="number" min="0" inputmode="numeric" data-i="${i}" aria-label="Quantité comptée"></td><td></td>`:""}</tr>`).join("")||'<tr><td colspan="4">Aucun article en stock.</td></tr>'}</tbody></table>
+  ${edit?'<button class="btn">Valider les corrections</button> ':""}<button type="button" class="mini" id="ix">Télécharger (Excel / CSV)</button></form>`);
+  const inputs=[...document.querySelectorAll("#if [data-i]")];
+  $("is").oninput=()=>{const t=$("is").value.toLowerCase();document.querySelectorAll("#if tbody tr").forEach(tr=>tr.hidden=!tr.cells[0].textContent.toLowerCase().includes(t))};
+  $("if").oninput=e=>{const x=e.target;if(x.dataset.i==null)return;const d=x.value===""?0:Number(x.value)-all[x.dataset.i].qty;x.closest("tr").cells[3].textContent=d>0?"+"+d:d||""};
+  $("ix").onclick=()=>{const c=v=>'"'+String(v??"").replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',l=document.createElement("a");
+    l.href=URL.createObjectURL(new Blob(["\ufeff"+[["Catégorie","Article","Quantité","Prix de vente","Compté"],...all.map((r,i)=>[r.cat,r.name,r.qty,r.price,inputs[i]?.value])].map(x=>x.map(c).join(";")).join("\r\n")],{type:"text/csv"}));
+    l.download="inventaire-"+new Date().toISOString().slice(0,10)+".csv";l.click();URL.revokeObjectURL(l.href)};
+  $("if").onsubmit=async e=>{e.preventDefault();
+    const lines=inputs.filter(x=>x.value!==""&&Number(x.value)!==all[x.dataset.i].qty).map(x=>{const r=all[x.dataset.i];return {kind:r.kind,id:r.id,expected:r.qty,counted:x.value}});
+    if(!lines.length){$("pe").textContent="Aucun écart à corriger.";return}
+    if(!confirm("Corriger "+lines.length+" ligne(s) du stock ?"))return;
+    const b=e.submitter;b.disabled=true;
+    try{const j=await api("inv_apply",{lines}),x=await api("stock_list");stock=x.rows;stockMoves=x.moves;if(!$("v5").hidden)renderStock();
+      toast(j.done+" ligne(s) corrigée(s)"+(j.skipped?", "+j.skipped+" à recompter (stock modifié entre-temps)":""));await invOpen()}
+    catch(x){$("pe").textContent="Échec ("+x.message+").";b.disabled=false}}}
 document.addEventListener("click",e=>{const p=e.target.closest("[data-pay]");if(p)payOpen(rows.find(r=>r.id===Number(p.dataset.pay)));
-  if(e.target.closest("#accb"))accOpen().catch(()=>toast("Accessoires indisponibles"))});
+  if(e.target.closest("#accb"))accOpen().catch(()=>toast("Accessoires indisponibles"));
+  if(e.target.closest("#invb"))invOpen().catch(()=>toast("Inventaire indisponible"))});
 return {box,check,opts}
 })();
