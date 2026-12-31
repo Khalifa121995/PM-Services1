@@ -3,6 +3,17 @@ const { neon } = require("@neondatabase/serverless");
 const SEED = require("./_seed");
 const COMPAT = require("./_compat_seed");
 
+/* garantie automatique à la remise du téléphone : pièce originale 7 jours, copie 3 jours */
+const WARRANTY_DAYS = { original: 7, copie: 3 };
+const QC_ITEMS = {
+  power: "Allume et démarre normalement", screen: "Affichage net (pas de tache ni de ligne)", touch: "Tactile réactif sur tout l’écran",
+  charge: "Charge correctement", cam: "Caméras avant et arrière", audio: "Haut-parleur, écouteur et micro",
+  btn: "Boutons (volume, power)", net: "Réseau, Wi-Fi et Bluetooth", bio: "Face ID / empreinte",
+  sens: "Capteur de proximité et rotation auto", part: "Pièce posée conforme à la qualité annoncée", clean: "Téléphone nettoyé, aucune nouvelle rayure",
+};
+const QUALITIES = { original: "Originale", copie: "Copie" };
+const addDays = (day, n) => new Date(new Date(day + "T00:00:00Z").getTime() + n * 86400000).toISOString().slice(0, 10);
+
 const STATUSES = {
   recu: "Reçue",
   diagnostic: "En diagnostic",
@@ -43,6 +54,11 @@ async function db() {
       await q`alter table repairs add column if not exists source text`;
       await q`alter table repairs add column if not exists warranty_start date`;
       await q`alter table repairs add column if not exists warranty_end date`;
+      await q`alter table repairs add column if not exists part_quality text`;
+      await q`alter table repairs add column if not exists qc text`;
+      await q`alter table repairs add column if not exists etat_client text`;
+      await q`alter table repairs add column if not exists etat_atelier text`;
+      await q`create table if not exists repair_photos (id serial primary key, repair_id integer not null references repairs(id) on delete cascade, side text not null, data text not null)`;
       // anciens dossiers : à domicile => commandé en ligne ; avec détail des pièces => saisi à l'atelier
       await q`update repairs set source = 'en_ligne' where source is null and kind = 'domicile'`;
       await q`update repairs set source = 'atelier' where source is null and items is not null`;
@@ -127,6 +143,11 @@ async function db() {
         created_at timestamptz not null default now()
       )`;
       await q`create index if not exists visits_day on visits (day)`;
+      await q`create table if not exists error_log (
+        k text primary key, origin text not null, message text not null, detail text,
+        count integer not null default 1,
+        first_seen timestamptz not null default now(), last_seen timestamptz not null default now()
+      )`;
       const hadCompat = (await q`select to_regclass('public.compat') as t`)[0].t;
       await q`create table if not exists compat (
         id serial primary key,
@@ -167,10 +188,14 @@ async function createRepair(d) {
   for (let i = 0; i < 6; i++) {
     const code = "PM-" + crypto.randomInt(100000, 1000000);
     try {
-      await q`insert into repairs (code, kind, source, name, phone, email, brand, model, piece, issue, city, address, slot, lat, lng, price, cost, items)
+      await q`insert into repairs (code, kind, source, name, phone, email, brand, model, piece, issue, city, address, slot, lat, lng, price, cost, items, part_quality)
         values (${code}, ${d.kind || "atelier"}, ${d.source || "atelier"}, ${d.name || null}, ${d.phone}, ${d.email || null}, ${d.brand || null}, ${d.model || null},
         ${d.piece || null}, ${d.issue || null}, ${d.city || null}, ${d.address || null}, ${d.slot || null},
-        ${d.lat ?? null}, ${d.lng ?? null}, ${d.price ?? null}, ${d.cost ?? null}, ${d.items ?? null})`;
+        ${d.lat ?? null}, ${d.lng ?? null}, ${d.price ?? null}, ${d.cost ?? null}, ${d.items ?? null}, ${d.part_quality ?? null})`;
+      try {
+        const { id } = (await q`select id from repairs where code = ${code}`)[0];
+        await require("./_etat").saveEtat(q, id, d.source === "en_ligne" ? "client" : "atelier", d.etat, d.by || "Client");
+      } catch (e) { console.error("etat", e && e.message); }
       return code;
     } catch (e) {
       if (e && e.code === "23505") continue;
@@ -193,6 +218,7 @@ const PERMS = {
   cash: "Voir la caisse (ventes, marge, solde du jour et du mois)",
   cash_out: "Faire des sorties de caisse (autorisation donnée par l’admin)",
   reports: "Envoyer les rapports par e-mail",
+  accessories: "Vendre des accessoires (caisse)",
   banners: "Gérer les bannières publicitaires du site",
   compat: "Vérifier la compatibilité des écrans (liste du fournisseur)",
   stats: "Voir les statistiques de visites du site",
@@ -330,6 +356,40 @@ async function loginOk(q, req) {
   await q`delete from login_fails where k = ${"ip:" + clientIp(req)}`;
 }
 
+/* ---- système d'écoute des erreurs (serveur + navigateur), visible dans /admin > Système ----
+   Une même erreur n'occupe qu'une ligne (compteur). Ne lève jamais d'exception. */
+const scrub = (v, n) => String(v ?? "").replace(/[^\s@]+@[^\s@]+/g, "[e-mail]").replace(/\+?\d[\d .]{7,}\d/g, "[numéro]").slice(0, n);
+async function logError(origin, err, detail) {
+  const message = scrub((err && err.message) || err || "erreur inconnue", 300);
+  console.error(origin, message);
+  try {
+    const q = await db();
+    const from = scrub(origin, 40), k = crypto.createHash("sha256").update(from + "|" + message).digest("hex").slice(0, 32);
+    const row = (await q`insert into error_log (k, origin, message, detail) values (${k}, ${from}, ${message}, ${scrub(detail, 600) || null})
+      on conflict (k) do update set count = error_log.count + 1, last_seen = now(), detail = excluded.detail returning count`)[0];
+    if (row.count > 1) return;
+    await q`delete from error_log where k not in (select k from error_log order by last_seen desc limit 200)`;
+    /* alerte e-mail : nouvelle erreur serveur uniquement, 1 par heure au maximum */
+    const to = (process.env.NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (from.startsWith("web") || !to.length) return;
+    const free = await q`insert into login_fails (k, fails, updated_at) values ('alerte-erreur', 1, now())
+      on conflict (k) do update set updated_at = now() where login_fails.updated_at < now() - interval '1 hour' returning k`;
+    if (free.length) await sendMail({ to, subject: "PM Services – nouvelle erreur sur le site", text: `${from} : ${message}\n\nDétails dans /admin > Système.` });
+  } catch (e) { console.error("journal erreurs", e && e.message); }
+}
+/* limite le nombre d'envois par adresse IP sur 10 minutes (anti-spam). En cas de panne, laisse passer. */
+async function tooMany(req, name, max) {
+  try {
+    const q = await db(), k = name + ":" + clientIp(req);
+    const r = (await q`insert into login_fails (k, fails, updated_at) values (${k}, 1, now())
+      on conflict (k) do update set
+        fails = case when login_fails.updated_at < now() - interval '10 minutes' then 1 else login_fails.fails + 1 end,
+        updated_at = case when login_fails.updated_at < now() - interval '10 minutes' then now() else login_fails.updated_at end
+      returning fails`)[0];
+    return r.fails > max;
+  } catch { return false; }
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* envoi d'e-mail via Resend */
@@ -357,4 +417,4 @@ async function sendMail({ to, subject, html, text }) {
   }
 }
 
-module.exports = { loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };
+module.exports = { logError, tooMany, QC_ITEMS, WARRANTY_DAYS, QUALITIES, addDays, loginLocked, loginFailed, loginOk, SET_DEFAULTS, cleanSettings, getSettings, promoLive, todayAbj, STATUSES, EMAIL_RE, PERMS, PERM_KEYS, cleanPerms, parsePerms, hashPw, checkPw, DUMMY_HASH, getSession, db, createRepair, sendMail, same, token, isAdmin };

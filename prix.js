@@ -1,4 +1,4 @@
-const { db, getSettings, promoLive } = require("./_lib");
+const { logError, db, getSettings, promoLive } = require("./_lib");
 
 /* La promotion se règle dans /admin > Réglages (bouton, pourcentage, pièces, dates). Rien à modifier ici. */
 const withPromo = (r, p) => {
@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
       promo: p ? { pct: p.pct, text: p.text || `GIGA PROMO : -${p.pct} % sur ${scopeText(p)}. Les prix ci-dessous sont déjà réduits.` } : null,
     });
   } catch (e) {
-    console.error("prix error", e && e.message);
+    await logError("prix error", e);
     return res.status(500).json({ ok: false, error: "db" });
   }
 };

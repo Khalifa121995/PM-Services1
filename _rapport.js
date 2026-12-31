@@ -1,4 +1,5 @@
 const { db, sendMail } = require("./_lib");
+const paie = require("./_paie");
 
 const TZ = "Africa/Abidjan";
 const F = (n) => new Intl.NumberFormat("fr-FR").format(n || 0);
@@ -11,25 +12,37 @@ const recipients = () => (process.env.NOTIFY_TO || "").split(",").map((x) => x.t
 /* Données d'une période : "day" = aujourd'hui, "month" = mois en cours (heure d'Abidjan).
    Jour : réparations créées aujourd'hui (le compteur repart à 0 à minuit, heure d'Abidjan). Mois : réparations créées ce mois.
    Solde = Ventes − Achats − Sorties de caisse (réparations annulées exclues). */
-async function periodData(period) {
+async function periodData(period, date) {
   const q = await db();
+  const D = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : null; // date précise (AAAA-MM-JJ) ou aujourd'hui
+  await paie.ensure(q);
   let rows, outs;
   if (period === "day") {
     rows = await q`select * from repairs
-      where (created_at at time zone 'Africa/Abidjan')::date = (now() at time zone 'Africa/Abidjan')::date order by created_at`;
+      where (created_at at time zone 'Africa/Abidjan')::date = coalesce(${D}::date, (now() at time zone 'Africa/Abidjan')::date) order by created_at`;
     outs = await q`select * from cash_out
-      where (created_at at time zone 'Africa/Abidjan')::date = (now() at time zone 'Africa/Abidjan')::date order by created_at`;
+      where (created_at at time zone 'Africa/Abidjan')::date = coalesce(${D}::date, (now() at time zone 'Africa/Abidjan')::date) order by created_at`;
   } else {
     rows = await q`select * from repairs
-      where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', now() at time zone 'Africa/Abidjan') order by created_at`;
+      where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', coalesce(${D}::timestamp, now() at time zone 'Africa/Abidjan')) order by created_at`;
     outs = await q`select * from cash_out
-      where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', now() at time zone 'Africa/Abidjan') order by created_at`;
+      where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', coalesce(${D}::timestamp, now() at time zone 'Africa/Abidjan')) order by created_at`;
   }
   const live = rows.filter((r) => r.status !== "annule");
-  const sales = live.reduce((s, r) => s + (r.price || 0), 0);
-  const cost = live.reduce((s, r) => s + (r.cost || 0), 0);
+  /* encaissements de la période (acomptes, soldes, accessoires au comptoir) */
+  const month = period !== "day";
+  const [m] = await q`with k as (select date_trunc(${month ? "month" : "day"}, coalesce(${D}::timestamp, now() at time zone 'Africa/Abidjan')) d)
+    select
+    (select coalesce(sum(amount),0) from payments, k where date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int pay,
+    (select coalesce(sum(price*qty),0) from acc_sales, k where repair_id is null and date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int acc,
+    (select coalesce(sum(cost*qty),0) from acc_sales, k where date_trunc(${month ? "month" : "day"}, created_at at time zone 'Africa/Abidjan') = k.d)::int acost`;
+  const accRows = month ? [] : await q`select name, qty, price * qty as total, method, by_name, repair_id, created_at from acc_sales
+    where (created_at at time zone 'Africa/Abidjan')::date = coalesce(${D}::date, (now() at time zone 'Africa/Abidjan')::date) order by id desc`;
+  /* anciens dossiers (sans suivi des paiements) : comptés au prix, comme avant */
+  const sales = live.reduce((s, r) => s + (r.pay_tracked ? 0 : r.price || 0), 0) + m.pay + m.acc;
+  const cost = live.reduce((s, r) => s + (r.cost || 0), 0) + m.acost;
   const out = outs.reduce((s, o) => s + (o.amount || 0), 0);
-  return { rows, live, outs, sales, cost, out, margin: sales - cost, solde: sales - cost - out, count: live.length };
+  return { accRows, rows, live, outs, sales, cost, out, margin: sales - cost, solde: sales - cost - out, count: live.length };
 }
 
 const td = "padding:6px;border:1px solid #d4e0f2;font-size:13px";
@@ -72,6 +85,7 @@ async function sendReport() {
     <p><b>${d.rows.length}</b> réparation(s)</p>
     ${totalsHtml(d, "Solde de la journée")}
     <h3 style="color:#0a2a6b">Réparations</h3>${repairsHtml(d.rows)}
+    <h3 style="color:#0a2a6b">Accessoires</h3>${d.accRows.length ? `<ul>${d.accRows.map((s) => `<li>${esc(s.name)} x${s.qty} : ${F(s.total)} F${s.repair_id ? " (sur réparation)" : ""}</li>`).join("")}</ul>` : "<p>Aucune vente.</p>"}
     <h3 style="color:#0a2a6b">Sorties de caisse</h3>${outsHtml(d.outs)}
     <p style="color:#4a6288;font-size:12px">Annulées exclues des totaux. Solde = ventes − achats − sorties de caisse.</p></div>`;
   const text = `Rapport du ${day}\n${d.rows.length} réparation(s)\nVentes ${F(d.sales)} F – Achats ${F(d.cost)} F – Marge ${F(d.margin)} F – Sorties de caisse ${F(d.out)} F\nSOLDE DE LA JOURNÉE : ${F(d.solde)} F\n\n${repairsText(d.rows)}\n\nSorties de caisse :\n${outsText(d.outs) || "aucune"}`;
@@ -88,7 +102,14 @@ async function sendMonthReport() {
   // détail jour par jour
   const days = {};
   const slot = (k) => (days[k] = days[k] || { n: 0, sales: 0, cost: 0, out: 0 });
-  d.live.forEach((r) => { const s = slot(dayKey(r.created_at)); s.n++; s.sales += r.price || 0; s.cost += r.cost || 0; });
+  d.live.forEach((r) => { const s = slot(dayKey(r.created_at)); s.n++; if (!r.pay_tracked) s.sales += r.price || 0; s.cost += r.cost || 0; });
+  /* mêmes règles que le total du mois : les encaissements comptent le jour où ils sont reçus */
+  const q = await db();
+  const cash = await q`select created_at, amount as sales, 0 as cost from payments
+      where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', now() at time zone 'Africa/Abidjan')
+    union all select created_at, case when repair_id is null then price * qty else 0 end, cost * qty from acc_sales
+      where date_trunc('month', created_at at time zone 'Africa/Abidjan') = date_trunc('month', now() at time zone 'Africa/Abidjan')`;
+  cash.forEach((c) => { const s = slot(dayKey(c.created_at)); s.sales += Number(c.sales); s.cost += Number(c.cost); });
   d.outs.forEach((o) => { slot(dayKey(o.created_at)).out += o.amount || 0; });
   const dayRows = Object.keys(days).sort().map((k) => {
     const s = days[k];
